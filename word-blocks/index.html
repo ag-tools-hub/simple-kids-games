@@ -1,0 +1,2478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Word Blocks</title>
+
+  <!-- Home Screen / Web App Metadata -->
+  <meta name="application-name" content="Word Blocks" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Word Blocks" />
+  <meta name="theme-color" content="#FAF6F0" />
+
+  <!-- Inline SVG Favicon & Placeholders Upgraded to High-Res PNG on Load for iOS/Android Home Screen -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%238FAEC4'/%3E%3Ccircle cx='60' cy='60' r='44' fill='%23FAF6F0'/%3E%3Crect x='30' y='34' width='34' height='34' rx='9' fill='%23F4D58D' stroke='%23D99B78' stroke-width='4'/%3E%3Crect x='56' y='52' width='34' height='34' rx='9' fill='%238FA893' stroke='%236E8B74' stroke-width='4'/%3E%3Ctext x='47' y='57' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='20' fill='%234A3F35'%3EA%3C/text%3E%3Ctext x='73' y='75' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='20' fill='%23FFFDF9'%3EB%3C/text%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="app-manifest" rel="manifest" href="" />
+
+  <!-- Warm, rounded storybook typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       LOW-STIMULATION STORYBOOK PALETTE & VIEWPORT LOCK
+       ========================================================================== */
+    :root {
+      --bg-cream: #FAF6F0;
+      --bg-linen: #F2ECE1;
+      --sage: #8FA893;
+      --sage-dark: #6E8B74;
+      --terracotta: #D99B78;
+      --dusty-blue: #8FAEC4;
+      --lantern-gold: #F4D58D;
+      --bark: #4A3F35;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      color: var(--bark);
+      font-family: 'Nunito', 'Quicksand', ui-rounded, system-ui, -apple-system, sans-serif;
+      /* Warm honey-oak natural woody background texture */
+      background-color: #D6B792;
+      background-image:
+        linear-gradient(180deg, rgba(255, 248, 236, 0.22) 0%, rgba(138, 98, 58, 0.16) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160' viewBox='0 0 320 160'%3E%3Crect width='320' height='160' fill='%23D6B792'/%3E%3Cg fill='none' stroke-linecap='round'%3E%3Cpath d='M0 14 Q85 9 170 15 T320 13' stroke='%23C39E74' stroke-width='2.2' opacity='0.55'/%3E%3Cpath d='M0 31 Q110 36 210 29 T320 32' stroke='%23E3C9A8' stroke-width='1.8' opacity='0.5'/%3E%3Cpath d='M0 48 Q75 43 165 49 T320 47' stroke='%23B99166' stroke-width='1.5' opacity='0.42'/%3E%3Cline x1='0' y1='54' x2='320' y2='54' stroke='%23AD8356' stroke-width='1.4' opacity='0.35'/%3E%3Cpath d='M0 68 Q95 73 195 66 T320 69' stroke='%23E5CCB0' stroke-width='2' opacity='0.48'/%3E%3Cpath d='M0 86 Q120 80 230 88 T320 85' stroke='%23BE976C' stroke-width='2' opacity='0.5'/%3E%3Cellipse cx='118' cy='96' rx='18' ry='4.5' stroke='%23B48A5E' stroke-width='1.4' opacity='0.38'/%3E%3Cline x1='0' y1='108' x2='320' y2='108' stroke='%23AD8356' stroke-width='1.4' opacity='0.35'/%3E%3Cpath d='M0 124 Q80 119 175 125 T320 123' stroke='%23E4C9A9' stroke-width='1.9' opacity='0.48'/%3E%3Cpath d='M0 143 Q105 148 215 141 T320 144' stroke='%23BC956A' stroke-width='2.1' opacity='0.5'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 100% 100%, 320px 160px;
+    }
+
+    /* Subtle organic wood-pore micro-grain */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: repeating-linear-gradient(
+        0deg,
+        rgba(92, 62, 34, 0.14) 0px,
+        rgba(92, 62, 34, 0.14) 1px,
+        transparent 1px,
+        transparent 6px
+      );
+      z-index: 0;
+    }
+
+    .cozy-btn {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cozy-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .cozy-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Woven cotton / watercolor linen cardstock texture for the flash card */
+    .flashcard-linen {
+      background-color: #FFFDF9;
+      background-image:
+        radial-gradient(circle at 25% 20%, rgba(255, 255, 255, 0.92), rgba(246, 239, 226, 0.85)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg stroke='%23D6C9B4' stroke-width='0.65' opacity='0.42'%3E%3Cline x1='0' y1='4' x2='24' y2='4'/%3E%3Cline x1='0' y1='12' x2='24' y2='12'/%3E%3Cline x1='0' y1='20' x2='24' y2='20'/%3E%3Cline x1='4' y1='0' x2='4' y2='24'/%3E%3Cline x1='12' y1='0' x2='12' y2='24'/%3E%3Cline x1='20' y1='0' x2='20' y2='24'/%3E%3C/g%3E%3C/svg%3E");
+      box-shadow:
+        0 18px 34px -10px rgba(62, 42, 24, 0.32),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.95),
+        inset 0 -4px 12px rgba(188, 166, 134, 0.2);
+    }
+
+    /* Enlarged illustration scaling inside the bigger flash card */
+    #flashcard-art svg {
+      width: 11.25rem;
+      height: 11.25rem;
+    }
+
+    @media (min-width: 640px) {
+      #flashcard-art svg {
+        width: 13.5rem;
+        height: 13.5rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      #flashcard-art svg {
+        width: 14.5rem;
+        height: 14.5rem;
+      }
+    }
+
+    /* Tactile speckled stoneware / ceramic texture for draggable letter tiles */
+    .wood-tile {
+      background-color: #FAF7F2;
+      background-image:
+        linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(240, 234, 224, 0.88) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='%239C8E7E' opacity='0.34'%3E%3Ccircle cx='6' cy='8' r='1'/%3E%3Ccircle cx='22' cy='5' r='0.8'/%3E%3Ccircle cx='34' cy='12' r='1.1'/%3E%3Ccircle cx='12' cy='21' r='0.9'/%3E%3Ccircle cx='28' cy='24' r='1'/%3E%3Ccircle cx='8' cy='34' r='1.1'/%3E%3Ccircle cx='33' cy='35' r='0.8'/%3E%3Ccircle cx='19' cy='31' r='0.7'/%3E%3C/g%3E%3C/svg%3E");
+      border: 2.5px solid #DED5C7;
+      box-shadow:
+        0 5px 0 #B5A795,
+        0 10px 18px -4px rgba(58, 40, 22, 0.28),
+        inset 0 2px 1px #FFFFFF;
+      touch-action: none;
+      cursor: grab;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.2s ease;
+    }
+
+    .wood-tile:hover {
+      transform: translateY(-2px);
+    }
+
+    .wood-tile.is-dragging {
+      cursor: grabbing;
+      box-shadow:
+        0 10px 0 #B5A795,
+        0 20px 30px -4px rgba(58, 40, 22, 0.34),
+        inset 0 2px 1px #FFFFFF;
+      transition: none;
+    }
+
+    .wood-tile.is-used {
+      opacity: 0.24;
+      pointer-events: none;
+      transform: scale(0.92);
+      box-shadow: 0 2px 0 #C4B7A6;
+    }
+
+    @keyframes tileTapNudge {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-7px) scale(1.06); }
+    }
+
+    .tile-tap-nudge {
+      animation: tileTapNudge 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Transparent etched drop boxes so the woody background shows through clearly */
+    .letter-slot {
+      background: rgba(255, 252, 245, 0.16);
+      border: 3px dashed rgba(255, 252, 245, 0.88);
+      box-shadow:
+        inset 0 3px 8px rgba(74, 48, 24, 0.22),
+        0 2px 6px rgba(74, 48, 24, 0.12);
+      transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .letter-slot.is-hovered {
+      transform: scale(1.08);
+      border-style: solid;
+      border-color: #FFFDF9;
+      background: rgba(255, 252, 245, 0.38);
+      box-shadow:
+        0 0 0 4px rgba(255, 252, 245, 0.35),
+        inset 0 2px 6px rgba(74, 48, 24, 0.15);
+    }
+
+    .letter-slot.is-filled {
+      border-style: solid;
+      border-color: #7D9881;
+      background-color: #F2F7F0;
+      background-image:
+        linear-gradient(165deg, rgba(255, 255, 255, 0.88) 0%, rgba(226, 239, 223, 0.92) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='%236E8B74' opacity='0.28'%3E%3Ccircle cx='6' cy='8' r='1'/%3E%3Ccircle cx='22' cy='5' r='0.8'/%3E%3Ccircle cx='34' cy='12' r='1.1'/%3E%3Ccircle cx='12' cy='21' r='0.9'/%3E%3Ccircle cx='28' cy='24' r='1'/%3E%3Ccircle cx='8' cy='34' r='1.1'/%3E%3C/g%3E%3C/svg%3E");
+      box-shadow:
+        0 4px 0 #6E8B74,
+        0 8px 16px -4px rgba(58, 40, 22, 0.24),
+        inset 0 2px 1px #FFFFFF;
+      cursor: pointer;
+    }
+
+    .letter-slot.is-completed {
+      border-color: #D99B78;
+      background-color: #FFF8E8;
+      background-image:
+        linear-gradient(165deg, rgba(255, 255, 255, 0.92) 0%, rgba(251, 236, 200, 0.94) 100%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg fill='%23C27F5B' opacity='0.26'%3E%3Ccircle cx='6' cy='8' r='1'/%3E%3Ccircle cx='22' cy='5' r='0.8'/%3E%3Ccircle cx='34' cy='12' r='1.1'/%3E%3Ccircle cx='12' cy='21' r='0.9'/%3E%3Ccircle cx='28' cy='24' r='1'/%3E%3Ccircle cx='8' cy='34' r='1.1'/%3E%3C/g%3E%3C/svg%3E");
+      box-shadow:
+        0 4px 0 #C27F5B,
+        0 10px 20px -4px rgba(58, 40, 22, 0.28),
+        inset 0 2px 1px #FFFFFF;
+    }
+
+    /* Gentle animations */
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px) rotate(-2deg); }
+      50% { transform: translateX(6px) rotate(2deg); }
+      75% { transform: translateX(-4px) rotate(-1deg); }
+    }
+
+    .gentle-wiggle {
+      animation: gentleShake 0.36s ease-in-out;
+    }
+
+    @keyframes slotPop {
+      0% { transform: scale(0.78); }
+      65% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    .slot-pop {
+      animation: slotPop 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardEnter {
+      0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-enter {
+      animation: cardEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes soundRipple {
+      0% { transform: scale(1); opacity: 0.7; }
+      100% { transform: scale(1.55); opacity: 0; }
+    }
+
+    .speaking-pulse::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 9999px;
+      border: 2.5px solid #D99B78;
+      animation: soundRipple 0.9s ease-out infinite;
+    }
+
+    @keyframes musicWave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    .music-bar-1 { transform-origin: bottom; animation: musicWave 1.3s ease-in-out infinite; }
+    .music-bar-2 { transform-origin: bottom; animation: musicWave 1.3s ease-in-out 0.25s infinite; }
+    .music-bar-3 { transform-origin: bottom; animation: musicWave 1.3s ease-in-out 0.5s infinite; }
+
+    /* Ambient illustration animations inside flashcards */
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .anim-bob { animation: gentleBob 2.8s ease-in-out infinite; }
+
+    @keyframes gentleSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(3deg); }
+    }
+    .anim-sway { transform-origin: bottom center; animation: gentleSway 3.4s ease-in-out infinite; }
+
+    @keyframes gentleSpinSlow {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .anim-spin-slow { transform-origin: 80px 80px; animation: gentleSpinSlow 26s linear infinite; }
+
+    @keyframes gentleHop {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      45% { transform: translateY(-13px) scaleY(1.04); }
+      85% { transform: translateY(1px) scaleY(0.96); }
+    }
+    .anim-hop { transform-origin: bottom center; animation: gentleHop 2.2s ease-in-out infinite; }
+
+    @keyframes gentleBounceBall {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-14px); }
+    }
+    .anim-bounce { animation: gentleBounceBall 2.0s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+
+    @keyframes wingFlapLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(16deg); }
+    }
+    @keyframes wingFlapRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-16deg); }
+    }
+    .anim-wing-l { transform-origin: 68px 80px; animation: wingFlapLeft 1.4s ease-in-out infinite; }
+    .anim-wing-r { transform-origin: 92px 80px; animation: wingFlapRight 1.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="relative z-10 flex flex-col justify-between p-2.5 sm:p-4 gap-2 sm:gap-3">
+
+  <!-- Ambient Celebration Sparkle Canvas -->
+  <canvas id="sparkle-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-40"></canvas>
+
+  <!-- ========================================================================
+       TOP HEADER BAR: Prominent Logo, Level Picker, Case Toggle, Hint, Start Over & Audio
+       ======================================================================== -->
+  <header class="relative z-30 w-full max-w-4xl mx-auto bg-[#F2ECE1]/92 border-2 border-[#FFFDF9] rounded-full px-2.5 py-1.5 sm:px-4 sm:py-2 shadow-sm flex items-center justify-between gap-1.5 shrink-0">
+
+    <!-- Prominent Custom Word Blocks Logo & Word Card Picker -->
+    <div class="relative flex items-center gap-2 sm:gap-2.5 shrink-0">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-gradient-to-br from-[#8FAEC4] to-[#6E93AD] p-0.5 shadow-sm border border-[#FFFDF9] flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
+          <rect x="4" y="4" width="56" height="56" rx="16" fill="#FAF6F0"/>
+          <rect x="12" y="14" width="22" height="22" rx="6" fill="#F4D58D" stroke="#D99B78" stroke-width="2.5"/>
+          <text x="23" y="29" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#4A3F35">A</text>
+          <rect x="30" y="28" width="22" height="22" rx="6" fill="#8FA893" stroke="#6E8B74" stroke-width="2.5"/>
+          <text x="41" y="43" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="14" fill="#FFFDF9">B</text>
+        </svg>
+      </div>
+
+      <div class="leading-none">
+        <h1 class="text-sm sm:text-xl font-black tracking-tight text-[#4A3F35] flex items-center gap-1">
+          <span class="px-1.5 py-0.5 rounded-lg bg-[#8FAEC4]/25 border border-[#8FAEC4]/50 text-[#496D87]">Word</span>
+          <span>Blocks</span>
+        </h1>
+
+        <button type="button" id="btn-card-picker" aria-haspopup="true" aria-expanded="false" title="Choose any level (1 to 100)" class="cozy-btn mt-0.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/80 hover:bg-white border border-[#E2D6C3] text-[10px] sm:text-xs font-extrabold text-[#5B5046]">
+          <span id="card-progress-label">3 Letters • 1 / 100</span>
+          <svg viewBox="0 0 20 20" class="w-3 h-3 text-[#6E6257] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8l4 4 4-4"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Word Card Level Picker Popover (1–100) -->
+      <div id="card-popover" role="menu" aria-label="Choose a level" class="hidden absolute left-0 top-full mt-2.5 w-72 sm:w-80 rounded-3xl bg-[#FAF6F0] border-2 border-[#FFFDF9] p-3.5 shadow-xl z-50">
+        <div class="flex items-center justify-between pb-2">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#8C7F73]">Choose a Level (1–100)</p>
+          <div class="flex items-center gap-1">
+            <button type="button" id="btn-prev-card" aria-label="Previous level" title="Previous level" class="cozy-btn w-7 h-7 rounded-full bg-white hover:bg-[#F2ECE1] border border-[#E2D6C3] flex items-center justify-center text-[#4A3F35]">
+              <svg viewBox="0 0 20 20" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l-5-5 5-5"/></svg>
+            </button>
+            <button type="button" id="btn-next-card-mini" aria-label="Next level" title="Next level" class="cozy-btn w-7 h-7 rounded-full bg-white hover:bg-[#F2ECE1] border border-[#E2D6C3] flex items-center justify-center text-[#4A3F35]">
+              <svg viewBox="0 0 20 20" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="card-grid-list" class="grid grid-cols-5 gap-1.5 max-h-52 overflow-y-auto pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- Right Controls: Letter Case Toggle (ABC / abc), Hint Lantern, Start Over & Audio -->
+    <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <!-- Uppercase / Lowercase Toggle -->
+      <button type="button" id="btn-case-toggle" title="Switch between UPPERCASE and lowercase letters" class="cozy-btn h-8 sm:h-9 px-2 sm:px-3 rounded-full bg-white/80 hover:bg-white border border-[#E2D6C3] text-xs font-black text-[#5B5046]">
+        <span id="case-toggle-label">ABC</span>
+      </button>
+
+      <!-- Gentle Hint Lantern Button -->
+      <button type="button" id="btn-hint" aria-label="Show next letter hint" title="Show a gentle letter hint" class="cozy-btn flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/80 hover:bg-white border border-[#E2D6C3] text-[#C89328]">
+        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v2"/>
+          <path d="M9 7h6l1 3v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-6l1-3z" fill="currentColor" fill-opacity="0.18"/>
+          <path d="M8 21h8"/>
+          <circle cx="12" cy="13" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+
+      <!-- Start Over Button (Returns to Level 1 cleanly) -->
+      <button type="button" id="btn-start-over" aria-label="Start over from Level 1" title="Start over from Level 1" class="cozy-btn flex items-center gap-1 h-8 sm:h-9 px-2 sm:px-3 rounded-full bg-white/80 hover:bg-white border border-[#E2D6C3] text-xs font-extrabold text-[#C27F5B]">
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span class="hidden sm:inline">Start Over</span>
+      </button>
+
+      <!-- Music & Phonics Sound Toggle -->
+      <button type="button" id="btn-sound" aria-label="Toggle background music" title="Calm Music On or Off" class="cozy-btn flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/80 hover:bg-white border border-[#E2D6C3] text-[#6E8B74]">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <rect class="music-bar-1" x="4" y="9" width="2.4" height="9" rx="1.2" fill="currentColor" stroke="none"/>
+          <rect class="music-bar-2" x="10.8" y="5" width="2.4" height="13" rx="1.2" fill="currentColor" stroke="none"/>
+          <rect class="music-bar-3" x="17.6" y="8" width="2.4" height="10" rx="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" class="w-4 h-4 hidden text-[#9A9288]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+          <line x1="21" y1="9" x2="15" y2="15"/>
+          <line x1="15" y1="9" x2="21" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       CENTER STAGE: Interactive Animated Flash Card + Transparent Word Boxes
+       ======================================================================== -->
+  <main class="relative z-20 flex-1 w-full max-w-3xl mx-auto min-h-0 flex flex-col items-center justify-center gap-2.5 sm:gap-4 px-2">
+
+    <!-- Enlarged Linen-Textured Flash Card (Tap/Click to hear the word!) -->
+    <div id="flashcard-wrap" class="w-full flex flex-col items-center">
+      <div id="flashcard" role="button" tabindex="0" aria-label="Tap to hear the word" class="flashcard-linen card-enter group relative w-[min(88vw,340px)] h-60 sm:w-[390px] sm:h-72 md:w-[430px] md:h-80 rounded-[2rem] border-4 border-[#EFE5D4] flex flex-col items-center justify-between p-3 sm:p-4 cursor-pointer transition-transform duration-200 hover:scale-[1.015] active:scale-[0.985]">
+        
+        <!-- Top Row on Flashcard: Tap-to-Hear Speaker Badge & Sound-Out Button -->
+        <div class="w-full flex items-center justify-between gap-2 z-10">
+          <span id="speaker-badge" class="relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F4D58D]/75 border border-[#E5C270] text-[11px] sm:text-xs font-extrabold text-[#4A3F35]">
+            <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 text-[#C27F5B]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.2"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            </svg>
+            <span>Tap to hear</span>
+          </span>
+
+          <button type="button" id="btn-sound-out" title="Sound out each letter slowly" class="cozy-btn inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F2ECE1] hover:bg-[#E7DEC8] border border-[#DFD4C3] text-[11px] sm:text-xs font-extrabold text-[#5B5046]">
+            <span>Sound out</span>
+          </button>
+        </div>
+
+        <!-- Animated Storybook Illustration -->
+        <div id="flashcard-art" class="flex-1 w-full flex items-center justify-center overflow-hidden my-0.5"></div>
+
+        <!-- Subtle Bottom Caption (Reveals completed word proudly when solved) -->
+        <div class="h-6 flex items-center justify-center">
+          <p id="flashcard-caption" class="text-xs sm:text-sm font-extrabold tracking-wide text-[#7E7063]">
+            Drag each letter into a box below
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transparent Target Word Letter Boxes Row -->
+    <div aria-label="Word letter boxes" id="slots-row" class="flex items-center justify-center gap-2.5 sm:gap-3.5 py-1"></div>
+
+    <!-- Celebratory Next Word Action Bar (Appears gently when word is solved) -->
+    <div id="solved-actions" class="hidden flex items-center justify-center gap-2.5 pt-0.5">
+      <button type="button" id="btn-hear-again" class="cozy-btn flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-[#F2ECE1] hover:bg-[#E7DEC8] border border-[#D8CCB8] text-xs sm:text-sm font-extrabold text-[#4A3F35]">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 text-[#D99B78]" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.2"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        </svg>
+        <span>Say Word</span>
+      </button>
+
+      <button type="button" id="btn-next-word" class="cozy-btn flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-[#8FA893] hover:bg-[#7D9881] border border-[#6E8B74] text-sm sm:text-base font-extrabold text-[#FFFDF9] shadow-md">
+        <span>Next Word</span>
+        <svg viewBox="0 0 24 24" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>
+        </svg>
+      </button>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       BOTTOM TRAY: Jumbled Stoneware Letter Blocks (Drag to Place; Tap for Phonics)
+       ======================================================================== -->
+  <footer class="relative z-20 w-full max-w-3xl mx-auto shrink-0 pb-1 sm:pb-2">
+    <div class="bg-[#F2ECE1]/90 border-2 border-[#FFFDF9] rounded-3xl px-3 py-3 sm:px-5 sm:py-4 shadow-sm flex flex-col items-center gap-2">
+      <div id="tiles-tray" class="flex items-center justify-center flex-wrap gap-2.5 sm:gap-4 min-h-[64px] sm:min-h-[76px]"></div>
+    </div>
+  </footer>
+
+  <!-- Floating Dragging Tile Layer -->
+  <div id="drag-layer" class="fixed inset-0 pointer-events-none z-50"></div>
+
+  <!-- ========================================================================
+       GAME ENGINE: PHONICS VOICE, CALM MUSIC, 100 ANIMATED FLASHCARDS & DRAG-DROP
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         0. HOME SCREEN ICON & WEB APP MANIFEST GENERATOR
+         ====================================================================== */
+      function setupHomeScreenLogoAndManifest() {
+        try {
+          const iconCanvas = document.createElement('canvas');
+          iconCanvas.width = 512;
+          iconCanvas.height = 512;
+          const ictx = iconCanvas.getContext('2d');
+
+          const grad = ictx.createLinearGradient(0, 0, 512, 512);
+          grad.addColorStop(0, '#96B5CA');
+          grad.addColorStop(1, '#6E93AD');
+          ictx.fillStyle = grad;
+          ictx.fillRect(0, 0, 512, 512);
+
+          ictx.fillStyle = '#FAF6F0';
+          ictx.beginPath();
+          ictx.arc(256, 224, 168, 0, Math.PI * 2);
+          ictx.fill();
+
+          const drawBlock = (x, y, size, r, bg, stroke, letter, textColor) => {
+            ictx.fillStyle = bg;
+            ictx.strokeStyle = stroke;
+            ictx.lineWidth = 10;
+            ictx.beginPath();
+            ictx.moveTo(x + r, y);
+            ictx.arcTo(x + size, y, x + size, y + size, r);
+            ictx.arcTo(x + size, y + size, x, y + size, r);
+            ictx.arcTo(x, y + size, x, y, r);
+            ictx.arcTo(x, y, x + size, y, r);
+            ictx.closePath();
+            ictx.fill();
+            ictx.stroke();
+
+            ictx.fillStyle = textColor;
+            ictx.font = '900 72px Nunito, system-ui, sans-serif';
+            ictx.textAlign = 'center';
+            ictx.textBaseline = 'middle';
+            ictx.fillText(letter, x + size / 2, y + size / 2 + 4);
+          };
+
+          drawBlock(136, 136, 126, 28, '#F4D58D', '#D99B78', 'A', '#4A3F35');
+          drawBlock(250, 204, 126, 28, '#8FA893', '#6E8B74', 'B', '#FFFDF9');
+
+          ictx.fillStyle = '#FFFDF9';
+          ictx.font = '900 50px Nunito, system-ui, sans-serif';
+          ictx.textAlign = 'center';
+          ictx.textBaseline = 'middle';
+          ictx.fillText('Word Blocks', 256, 448);
+
+          const pngDataUrl = iconCanvas.toDataURL('image/png');
+          const appleIcon = document.getElementById('apple-touch-icon');
+          if (appleIcon) appleIcon.href = pngDataUrl;
+
+          const isHttpOrigin =
+            window.location.protocol.startsWith('http') &&
+            window.location.origin &&
+            window.location.origin !== 'null';
+
+          const manifestLink = document.getElementById('app-manifest');
+          if (manifestLink && isHttpOrigin) {
+            const manifestObj = {
+              name: 'Word Blocks',
+              short_name: 'Word Blocks',
+              start_url: window.location.href,
+              display: 'standalone',
+              background_color: '#FAF6F0',
+              theme_color: '#8FAEC4',
+              icons: [
+                {
+                  src: pngDataUrl,
+                  sizes: '512x512',
+                  type: 'image/png',
+                  purpose: 'any maskable'
+                }
+              ]
+            };
+
+            manifestLink.href =
+              'data:application/manifest+json;charset=utf-8,' +
+              encodeURIComponent(JSON.stringify(manifestObj));
+          } else if (manifestLink) {
+            manifestLink.remove();
+          }
+        } catch (_) {}
+      }
+
+      /* ======================================================================
+         1. PHONICS SPEECH ENGINE + GENTLE WOODEN BLOCK SOUND EFFECTS
+         ====================================================================== */
+      class PhonicsAudioEngine {
+        constructor() {
+          this.ctx = null;
+          this.bgmEnabled = true;
+          this.musicStarted = false;
+          this.musicTimer = null;
+          this.bgmGain = null;
+          this.preferredVoice = null;
+
+          this.melodyNotes = [
+            261.63, 329.63, 392.0, 440.0,
+            392.0, 329.63, 293.66, 392.0,
+            329.63, 293.66, 261.63, 329.63
+          ];
+          this.musicStep = 0;
+
+          if ('speechSynthesis' in window) {
+            const pickVoice = () => {
+              const voices = window.speechSynthesis.getVoices();
+              if (!voices || !voices.length) return;
+              const preferredNames = [
+                'Samantha',
+                'Karen',
+                'Moira',
+                'Tessa',
+                'Google UK English Female',
+                'Google US English',
+                'Microsoft Aria',
+                'Microsoft Jenny'
+              ];
+              for (const name of preferredNames) {
+                const found = voices.find((v) => v.name.includes(name) && v.lang.startsWith('en'));
+                if (found) {
+                  this.preferredVoice = found;
+                  return;
+                }
+              }
+              this.preferredVoice =
+                voices.find((v) => v.lang.startsWith('en') && !v.name.toLowerCase().includes('male')) ||
+                voices.find((v) => v.lang.startsWith('en')) ||
+                voices[0];
+            };
+            pickVoice();
+            window.speechSynthesis.onvoiceschanged = pickVoice;
+          }
+        }
+
+        ensureContext() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+              this.bgmGain = this.ctx.createGain();
+              this.bgmGain.gain.setValueAtTime(this.bgmEnabled ? 0.55 : 0.0001, this.ctx.currentTime);
+              this.bgmGain.connect(this.ctx.destination);
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.ctx && !this.musicStarted && this.bgmEnabled) {
+            this.startBackgroundMusic();
+          }
+          return this.ctx;
+        }
+
+        setBgmEnabled(enabled) {
+          this.bgmEnabled = enabled;
+          if (!this.ctx) {
+            if (enabled) this.ensureContext();
+            return;
+          }
+          if (enabled && !this.musicStarted) {
+            this.startBackgroundMusic();
+          }
+          if (this.bgmGain) {
+            const now = this.ctx.currentTime;
+            this.bgmGain.gain.cancelScheduledValues(now);
+            this.bgmGain.gain.setTargetAtTime(enabled ? 0.55 : 0.0001, now, 0.15);
+          }
+        }
+
+        startBackgroundMusic() {
+          if (this.musicStarted || !this.ctx) return;
+          this.musicStarted = true;
+
+          const tick = () => {
+            if (!this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+            const now = this.ctx.currentTime;
+            const freq = this.melodyNotes[this.musicStep % this.melodyNotes.length];
+            this.musicStep++;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(780, now);
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.02, now + 0.16);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.bgmGain || this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 2.2);
+          };
+
+          tick();
+          this.musicTimer = setInterval(tick, 1450);
+        }
+
+        playWoodTap(pitch = 1) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(240 * pitch, now);
+          osc.frequency.exponentialRampToValueAtTime(165 * pitch, now + 0.09);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        }
+
+        playSoftWiggle() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(195, now);
+          osc.frequency.exponentialRampToValueAtTime(150, now + 0.14);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.05, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.18);
+        }
+
+        playWordCelebrationChord() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const notes = [261.63, 329.63, 392.0, 523.25];
+          notes.forEach((freq, idx) => {
+            const now = ctx.currentTime + idx * 0.09;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.075, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.5);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.55);
+          });
+        }
+
+        speak(text, rate = 0.84, onEnd = null) {
+          this.ensureContext();
+          if (!('speechSynthesis' in window)) {
+            if (onEnd) setTimeout(onEnd, 350);
+            return;
+          }
+
+          // Speak continuous consonants once cleanly instead of repeating letters
+          const singleSoundMap = {
+            sss: 'suh',
+            nnn: 'nuh',
+            mmm: 'muh',
+            lll: 'luh',
+            rrr: 'ruh',
+            fff: 'fuh',
+            zzz: 'zuh',
+            shh: 'shuh',
+            thh: 'thuh',
+            chh: 'chuh'
+          };
+          const spokenText = singleSoundMap[text] || text;
+
+          try {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(spokenText);
+            if (this.preferredVoice) {
+              utter.voice = this.preferredVoice;
+            }
+            utter.rate = rate;
+            utter.pitch = 1.08;
+            utter.volume = 1;
+            if (onEnd) {
+              utter.onend = onEnd;
+              utter.onerror = onEnd;
+            }
+            window.speechSynthesis.speak(utter);
+          } catch (_) {
+            if (onEnd) setTimeout(onEnd, 350);
+          }
+        }
+      }
+
+      const audio = new PhonicsAudioEngine();
+
+      /* ======================================================================
+         2. 100 ANIMATED STORYBOOK ILLUSTRATIONS (160x160 VIEWBOX)
+         ====================================================================== */
+      const ILLUSTRATIONS = {
+        // --- 3-LETTER ILLUSTRATIONS (1–33) ---
+        bat: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8EEF4"/>
+          <g class="anim-bob">
+            <path class="anim-wing-l" d="M66 80 C44 58, 18 68, 22 92 C32 86, 42 92, 48 98 C54 90, 62 92, 66 94 Z" fill="#6F6678"/>
+            <path class="anim-wing-r" d="M94 80 C116 58, 142 68, 138 92 C128 86, 118 92, 112 98 C106 90, 98 92, 94 94 Z" fill="#6F6678"/>
+            <polygon points="68,64 64,46 76,58" fill="#6F6678"/>
+            <polygon points="92,64 96,46 84,58" fill="#6F6678"/>
+            <ellipse cx="80" cy="82" rx="18" ry="22" fill="#82788C"/>
+            <circle cx="74" cy="76" r="2.6" fill="#FFFDF9"/>
+            <circle cx="86" cy="76" r="2.6" fill="#FFFDF9"/>
+            <circle cx="74" cy="76" r="1.3" fill="#3D3642"/>
+            <circle cx="86" cy="76" r="1.3" fill="#3D3642"/>
+            <path d="M76 84 Q80 88 84 84" stroke="#FFFDF9" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        sun: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="80" r="56" fill="#FDF3DC"/>
+          <g class="anim-spin-slow" stroke="#F4C96B" stroke-width="6" stroke-linecap="round">
+            <line x1="80" y1="22" x2="80" y2="34"/><line x1="80" y1="126" x2="80" y2="138"/>
+            <line x1="22" y1="80" x2="34" y2="80"/><line x1="126" y1="80" x2="138" y2="80"/>
+            <line x1="39" y1="39" x2="48" y2="48"/><line x1="112" y1="112" x2="121" y2="121"/>
+            <line x1="121" y1="39" x2="112" y2="48"/><line x1="48" y1="112" x2="39" y2="121"/>
+          </g>
+          <circle cx="80" cy="80" r="32" fill="#F5D37E" stroke="#E5B958" stroke-width="3"/>
+          <circle cx="70" cy="76" r="3" fill="#5A5346"/>
+          <circle cx="90" cy="76" r="3" fill="#5A5346"/>
+          <path d="M73 86 Q80 92 87 86" stroke="#5A5346" stroke-width="2.8" stroke-linecap="round"/>
+        </svg>`,
+
+        cat: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F6E8DC"/>
+          <g class="anim-bob">
+            <polygon points="48,66 44,36 68,54" fill="#D99B78"/>
+            <polygon points="112,66 116,36 92,54" fill="#D99B78"/>
+            <ellipse cx="80" cy="84" rx="34" ry="29" fill="#E3AA88"/>
+            <circle cx="68" cy="80" r="3.2" fill="#4A3F35"/>
+            <circle cx="92" cy="80" r="3.2" fill="#4A3F35"/>
+            <polygon points="76,88 84,88 80,93" fill="#C26E5A"/>
+            <path d="M72 95 Q76 99 80 94 Q84 99 88 95" stroke="#4A3F35" stroke-width="2.4" stroke-linecap="round"/>
+            <line x1="36" y1="84" x2="54" y2="86" stroke="#8C7362" stroke-width="2" stroke-linecap="round"/>
+            <line x1="124" y1="84" x2="106" y2="86" stroke="#8C7362" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        dog: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EFE6D8"/>
+          <g class="anim-bob">
+            <ellipse cx="45" cy="78" rx="11" ry="22" transform="rotate(14 45 78)" fill="#9E7958"/>
+            <ellipse cx="115" cy="78" rx="11" ry="22" transform="rotate(-14 115 78)" fill="#9E7958"/>
+            <circle cx="80" cy="80" r="32" fill="#C9A276"/>
+            <ellipse cx="80" cy="90" rx="16" ry="12" fill="#F6EDE0"/>
+            <circle cx="68" cy="74" r="3.2" fill="#4A3F35"/>
+            <circle cx="92" cy="74" r="3.2" fill="#4A3F35"/>
+            <ellipse cx="80" cy="86" rx="5.5" ry="4" fill="#4A3F35"/>
+            <path d="M75 94 Q80 99 85 94" stroke="#4A3F35" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        fox: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6EFE4"/>
+          <g class="anim-bob">
+            <polygon points="48,68 44,34 68,54" fill="#D98357"/>
+            <polygon points="112,68 116,34 92,54" fill="#D98357"/>
+            <ellipse cx="80" cy="84" rx="34" ry="28" fill="#D98357"/>
+            <path d="M47 85 C54 104, 70 111, 80 111 C90 111, 106 104, 113 85 C101 91, 90 88, 80 82 C70 88, 59 91, 47 85 Z" fill="#FAF6F0"/>
+            <circle cx="67" cy="80" r="3.2" fill="#4A3F35"/>
+            <circle cx="93" cy="80" r="3.2" fill="#4A3F35"/>
+            <circle cx="80" cy="94" r="4.5" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        bee: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF5DC"/>
+          <g class="anim-bob">
+            <ellipse class="anim-wing-l" cx="66" cy="58" rx="15" ry="20" transform="rotate(-18 66 58)" fill="#E3F0F7" stroke="#B6D1E0" stroke-width="2.5"/>
+            <ellipse class="anim-wing-r" cx="94" cy="58" rx="15" ry="20" transform="rotate(18 94 58)" fill="#E3F0F7" stroke="#B6D1E0" stroke-width="2.5"/>
+            <ellipse cx="80" cy="86" rx="28" ry="21" fill="#F4D06F"/>
+            <rect x="68" y="66" width="7" height="40" rx="3" fill="#4A3F35"/>
+            <rect x="83" y="66" width="7" height="40" rx="3" fill="#4A3F35"/>
+            <circle cx="58" cy="82" r="2.8" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        owl: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8ECEF"/>
+          <g class="anim-bob">
+            <ellipse cx="80" cy="84" rx="30" ry="36" fill="#8C7B70"/>
+            <ellipse cx="80" cy="94" rx="20" ry="22" fill="#EFE6D8"/>
+            <circle cx="68" cy="70" r="11" fill="#FFFDF9"/>
+            <circle cx="92" cy="70" r="11" fill="#FFFDF9"/>
+            <circle cx="68" cy="70" r="4.5" fill="#4A3F35"/>
+            <circle cx="92" cy="70" r="4.5" fill="#4A3F35"/>
+            <polygon points="75,78 85,78 80,86" fill="#E3A45B"/>
+          </g>
+        </svg>`,
+
+        cup: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4EAE0"/>
+          <path d="M64 46 Q60 36 66 28 M82 46 Q78 36 84 28 M98 46 Q94 36 100 28" stroke="#B7BDBB" stroke-width="3.5" stroke-linecap="round" class="anim-bob"/>
+          <path d="M108 66 H118 C125 66, 128 73, 128 79 C128 86, 122 92, 115 92 H106" stroke="#8FAEC4" stroke-width="8" stroke-linecap="round"/>
+          <path d="M48 60 H108 V82 C108 100, 94 110, 78 110 C62 110, 48 100, 48 82 Z" fill="#8FAEC4"/>
+          <ellipse cx="78" cy="113" rx="42" ry="9" fill="#E2D5C1"/>
+        </svg>`,
+
+        hat: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAEFE6"/>
+          <g class="anim-sway">
+            <path d="M46 92 C46 58, 114 58, 114 92 Z" fill="#D8B384"/>
+            <rect x="46" y="82" width="68" height="10" fill="#D99B78"/>
+            <ellipse cx="80" cy="94" rx="54" ry="13" fill="#E5C59A"/>
+          </g>
+        </svg>`,
+
+        pig: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F8ECE8"/>
+          <g class="anim-bob">
+            <ellipse cx="52" cy="54" rx="10" ry="13" transform="rotate(-24 52 54)" fill="#E8A9A2"/>
+            <ellipse cx="108" cy="54" rx="10" ry="13" transform="rotate(24 108 54)" fill="#E8A9A2"/>
+            <circle cx="80" cy="84" r="34" fill="#F2B8B2"/>
+            <ellipse cx="80" cy="90" rx="14" ry="10" fill="#E3978F"/>
+            <circle cx="75" cy="90" r="2.5" fill="#7D4A45"/>
+            <circle cx="85" cy="90" r="2.5" fill="#7D4A45"/>
+            <circle cx="66" cy="76" r="3" fill="#4A3F35"/>
+            <circle cx="94" cy="76" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        bus: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6EEF2"/>
+          <g class="anim-bob">
+            <rect x="28" y="54" width="104" height="48" rx="14" fill="#F4D06F" stroke="#D9A84E" stroke-width="2.5"/>
+            <rect x="38" y="64" width="20" height="16" rx="4" fill="#FAF6F0"/>
+            <rect x="64" y="64" width="20" height="16" rx="4" fill="#FAF6F0"/>
+            <rect x="90" y="64" width="20" height="16" rx="4" fill="#FAF6F0"/>
+            <circle cx="52" cy="104" r="11" fill="#4A3F35"/><circle cx="52" cy="104" r="4.5" fill="#FAF6F0"/>
+            <circle cx="108" cy="104" r="11" fill="#4A3F35"/><circle cx="108" cy="104" r="4.5" fill="#FAF6F0"/>
+          </g>
+        </svg>`,
+
+        car: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4EAE4"/>
+          <g class="anim-bob">
+            <path d="M46 76 L58 54 H102 L114 76 Z" fill="#D9836C"/>
+            <rect x="32" y="74" width="96" height="26" rx="12" fill="#D9836C"/>
+            <rect x="62" y="59" width="36" height="14" rx="4" fill="#FAF6F0"/>
+            <circle cx="54" cy="102" r="11" fill="#4A3F35"/><circle cx="54" cy="102" r="4.5" fill="#FAF6F0"/>
+            <circle cx="106" cy="102" r="11" fill="#4A3F35"/><circle cx="106" cy="102" r="4.5" fill="#FAF6F0"/>
+          </g>
+        </svg>`,
+
+        bed: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAE6F0"/>
+          <rect x="32" y="52" width="10" height="58" rx="4" fill="#9E7958"/>
+          <rect x="118" y="68" width="10" height="42" rx="4" fill="#9E7958"/>
+          <rect x="40" y="76" width="80" height="22" rx="6" fill="#8FAEC4"/>
+          <rect x="44" y="66" width="24" height="12" rx="6" fill="#FAF6F0"/>
+        </svg>`,
+
+        bug: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8EFE4"/>
+          <g class="anim-bob">
+            <circle cx="80" cy="86" r="26" fill="#D97E6A"/>
+            <path d="M80 60 V112" stroke="#4A3F35" stroke-width="3"/>
+            <circle cx="80" cy="58" r="12" fill="#4A3F35"/>
+            <circle cx="70" cy="80" r="3.5" fill="#4A3F35"/><circle cx="90" cy="80" r="3.5" fill="#4A3F35"/>
+            <circle cx="72" cy="95" r="3.5" fill="#4A3F35"/><circle cx="88" cy="95" r="3.5" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        hen: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F6EFE2"/>
+          <g class="anim-bob">
+            <circle cx="76" cy="48" r="6" fill="#D97E6A"/><circle cx="85" cy="48" r="6" fill="#D97E6A"/>
+            <ellipse cx="80" cy="82" rx="28" ry="26" fill="#FAF6F0" stroke="#DFD4C3" stroke-width="2.5"/>
+            <polygon points="52,74 40,78 52,82" fill="#E6AC63"/>
+            <circle cx="64" cy="70" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        cow: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8EFE6"/>
+          <g class="anim-bob">
+            <path d="M54 50 Q46 40 52 36 M106 50 Q114 40 108 36" stroke="#D8B384" stroke-width="5" stroke-linecap="round"/>
+            <rect x="48" y="52" width="64" height="56" rx="24" fill="#FAF6F0" stroke="#D8CCB8" stroke-width="2.5"/>
+            <circle cx="62" cy="64" r="10" fill="#6E6257"/>
+            <ellipse cx="80" cy="94" rx="22" ry="14" fill="#E8B9B0"/>
+            <circle cx="66" cy="74" r="3" fill="#4A3F35"/><circle cx="94" cy="74" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        ant: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4ECE2"/>
+          <g class="anim-bob">
+            <circle cx="54" cy="82" r="12" fill="#8C5846"/>
+            <circle cx="78" cy="84" r="11" fill="#8C5846"/>
+            <ellipse cx="104" cy="82" rx="16" ry="13" fill="#8C5846"/>
+            <circle cx="50" cy="79" r="2.2" fill="#FFFDF9"/>
+          </g>
+        </svg>`,
+
+        jar: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF3DC"/>
+          <rect x="52" y="54" width="56" height="58" rx="18" fill="#F4D06F" stroke="#D9A84E" stroke-width="2.5"/>
+          <rect x="58" y="42" width="44" height="14" rx="7" fill="#FAF6F0" stroke="#D8CCB8" stroke-width="2"/>
+          <rect x="62" y="72" width="36" height="22" rx="6" fill="#FAF6F0"/>
+        </svg>`,
+
+        key: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EFEAE0"/>
+          <g class="anim-sway">
+            <circle cx="60" cy="82" r="18" stroke="#E6AC63" stroke-width="9"/>
+            <rect x="76" y="78" width="46" height="8" rx="4" fill="#E6AC63"/>
+            <rect x="104" y="84" width="7" height="12" rx="3" fill="#E6AC63"/>
+            <rect x="115" y="84" width="7" height="10" rx="3" fill="#E6AC63"/>
+          </g>
+        </svg>`,
+
+        map: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6EFEA"/>
+          <polygon points="36,54 66,46 94,54 124,46 124,110 94,118 66,110 36,118" fill="#FAF0DA" stroke="#C9B38C" stroke-width="2.5"/>
+          <path d="M50 96 Q76 70 108 74" stroke="#D97E6A" stroke-width="3.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+          <path d="M103 68 L113 78 M113 68 L103 78" stroke="#D97E6A" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`,
+
+        net: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8F0F4"/>
+          <g class="anim-sway">
+            <line x1="48" y1="116" x2="86" y2="74" stroke="#9E7958" stroke-width="7" stroke-linecap="round"/>
+            <ellipse cx="98" cy="60" rx="22" ry="15" transform="rotate(-35 98 60)" fill="#FAF6F0" stroke="#8FA893" stroke-width="4"/>
+          </g>
+        </svg>`,
+
+        pen: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAF0F6"/>
+          <g class="anim-sway" transform="rotate(-35 80 82)">
+            <rect x="72" y="40" width="16" height="68" rx="6" fill="#7D9EC0"/>
+            <polygon points="72,108 88,108 80,124" fill="#F2E6D0"/>
+            <circle cx="80" cy="121" r="2.5" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        pot: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4EAE4"/>
+          <rect x="46" y="64" width="68" height="44" rx="16" fill="#6E6662"/>
+          <rect x="42" y="58" width="76" height="10" rx="5" fill="#8C837E"/>
+          <rect x="68" y="48" width="24" height="8" rx="4" fill="#D99B78"/>
+        </svg>`,
+
+        rug: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F2ECE1"/>
+          <ellipse cx="80" cy="84" rx="46" ry="26" fill="#D99B78"/>
+          <ellipse cx="80" cy="84" rx="34" ry="18" fill="#FAF6F0"/>
+          <ellipse cx="80" cy="84" rx="20" ry="10" fill="#8FA893"/>
+        </svg>`,
+
+        web: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#ECEFF2"/>
+          <g stroke="#8C969E" stroke-width="2.2">
+            <line x1="80" y1="36" x2="80" y2="128"/>
+            <line x1="34" y1="82" x2="126" y2="82"/>
+            <line x1="48" y1="50" x2="112" y2="114"/>
+            <line x1="112" y1="50" x2="48" y2="114"/>
+            <circle cx="80" cy="82" r="16"/>
+            <circle cx="80" cy="82" r="30"/>
+            <circle cx="80" cy="82" r="44"/>
+          </g>
+        </svg>`,
+
+        box: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4ECE0"/>
+          <polygon points="80,46 118,64 80,82 42,64" fill="#E5C59A"/>
+          <polygon points="42,64 80,82 80,118 42,100" fill="#C99E6E"/>
+          <polygon points="118,64 80,82 80,118 118,100" fill="#B68A5A"/>
+        </svg>`,
+
+        fan: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8F2F2"/>
+          <rect x="76" y="88" width="8" height="28" rx="4" fill="#9E7958"/>
+          <g class="anim-spin-slow" fill="#8FAEC4">
+            <ellipse cx="80" cy="58" rx="9" ry="18"/>
+            <ellipse cx="80" cy="102" rx="9" ry="18"/>
+            <ellipse cx="58" cy="80" rx="18" ry="9"/>
+            <ellipse cx="102" cy="80" rx="18" ry="9"/>
+          </g>
+          <circle cx="80" cy="80" r="8" fill="#F4D58D"/>
+        </svg>`,
+
+        gem: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAF2F6"/>
+          <g class="anim-bob">
+            <polygon points="56,54 104,54 120,74 80,116 40,74" fill="#8FAEC4"/>
+            <polygon points="66,54 94,54 102,74 80,116 58,74" fill="#B5D3E6"/>
+          </g>
+        </svg>`,
+
+        ice: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6F2F8"/>
+          <rect x="52" y="54" width="56" height="56" rx="14" fill="#B8DFF0" stroke="#FFFDF9" stroke-width="3"/>
+          <path d="M64 66 L76 66 M64 66 L64 78" stroke="#FFFDF9" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`,
+
+        log: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8EFE4"/>
+          <rect x="38" y="68" width="84" height="32" rx="14" fill="#8C6D56"/>
+          <circle cx="108" cy="84" r="14" fill="#E6CFAF" stroke="#8C6D56" stroke-width="3"/>
+          <circle cx="108" cy="84" r="6" stroke="#B6936C" stroke-width="2"/>
+        </svg>`,
+
+        mug: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F6ECE4"/>
+          <path d="M104 68 H114 C121 68, 124 74, 124 82 C124 90, 121 96, 114 96 H104" stroke="#D99B78" stroke-width="8" stroke-linecap="round"/>
+          <rect x="48" y="58" width="58" height="52" rx="12" fill="#D99B78"/>
+          <circle cx="77" cy="84" r="9" fill="#FAF6F0"/>
+        </svg>`,
+
+        nut: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4ECE0"/>
+          <g class="anim-bob">
+            <path d="M56 74 H104 V88 C104 104, 80 116, 80 116 C80 116, 56 104, 56 88 Z" fill="#D8B384"/>
+            <rect x="50" y="62" width="60" height="15" rx="7.5" fill="#8C6D56"/>
+            <path d="M80 62 V50" stroke="#8C6D56" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        pie: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF2E4"/>
+          <path d="M40 84 H120 L110 108 H50 Z" fill="#D8B384"/>
+          <path d="M36 84 Q58 62 80 62 Q102 62 124 84 Z" fill="#E6AC63"/>
+          <circle cx="80" cy="58" r="7" fill="#D97E6A"/>
+        </svg>`,
+
+        // --- 4-LETTER ILLUSTRATIONS (34–67) ---
+        ball: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8F0F4"/>
+          <ellipse cx="80" cy="122" rx="24" ry="6" fill="#CBD6DC"/>
+          <g class="anim-bounce">
+            <circle cx="80" cy="78" r="30" fill="#D99B78"/>
+            <path d="M52 68 Q80 84 108 68" stroke="#FAF6F0" stroke-width="5" stroke-linecap="round"/>
+            <path d="M54 90 Q80 74 106 90" stroke="#F4D58D" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="80" cy="78" r="30" stroke="#FFFDF9" stroke-width="3"/>
+          </g>
+        </svg>`,
+
+        jump: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAF2E8"/>
+          <ellipse cx="80" cy="124" rx="22" ry="5" fill="#C4D4C0"/>
+          <g class="anim-hop">
+            <ellipse cx="70" cy="48" rx="6" ry="18" transform="rotate(-10 70 48)" fill="#EAE2D6"/>
+            <ellipse cx="90" cy="48" rx="6" ry="18" transform="rotate(10 90 48)" fill="#EAE2D6"/>
+            <circle cx="80" cy="72" r="18" fill="#EAE2D6"/>
+            <ellipse cx="80" cy="98" rx="20" ry="18" fill="#EAE2D6"/>
+            <circle cx="74" cy="70" r="2.5" fill="#4A3F35"/>
+            <circle cx="86" cy="70" r="2.5" fill="#4A3F35"/>
+            <ellipse cx="80" cy="75" rx="3" ry="2" fill="#E39E93"/>
+          </g>
+        </svg>`,
+
+        star: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#3F516B"/>
+          <g class="anim-bob">
+            <polygon points="80,32 94,62 126,67 103,89 108,121 80,106 52,121 57,89 34,67 66,62" fill="#F5D684" stroke="#FFFDF9" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="72" cy="78" r="2.6" fill="#4A3F35"/>
+            <circle cx="88" cy="78" r="2.6" fill="#4A3F35"/>
+            <path d="M75 86 Q80 90 85 86" stroke="#4A3F35" stroke-width="2.4" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        frog: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E4EFE2"/>
+          <g class="anim-hop">
+            <circle cx="62" cy="58" r="12" fill="#8FB08B"/>
+            <circle cx="98" cy="58" r="12" fill="#8FB08B"/>
+            <circle cx="62" cy="58" r="6" fill="#FFFDF9"/>
+            <circle cx="98" cy="58" r="6" fill="#FFFDF9"/>
+            <circle cx="62" cy="58" r="3" fill="#4A3F35"/>
+            <circle cx="98" cy="58" r="3" fill="#4A3F35"/>
+            <ellipse cx="80" cy="86" rx="34" ry="26" fill="#8FB08B"/>
+            <path d="M64 90 Q80 100 96 90" stroke="#4A3F35" stroke-width="2.8" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        boat: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E3EFF4"/>
+          <g class="anim-sway">
+            <rect x="77" y="36" width="6" height="56" rx="3" fill="#8C6D56"/>
+            <polygon points="83,38 116,80 83,80" fill="#FAF6F0"/>
+            <polygon points="77,44 50,80 77,80" fill="#F4D58D"/>
+            <path d="M40 90 H120 L108 110 H52 Z" fill="#D99B78"/>
+          </g>
+          <path d="M30 112 Q55 106 80 112 T130 112" stroke="#8FAEC4" stroke-width="5" stroke-linecap="round"/>
+        </svg>`,
+
+        tree: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAF1E6"/>
+          <g class="anim-sway">
+            <rect x="70" y="88" width="20" height="40" rx="7" fill="#9C785B"/>
+            <circle cx="56" cy="72" r="24" fill="#7D9D7A"/>
+            <circle cx="104" cy="72" r="24" fill="#7D9D7A"/>
+            <circle cx="80" cy="56" r="32" fill="#8FB08B"/>
+          </g>
+        </svg>`,
+
+        fish: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E2EFF4"/>
+          <g class="anim-bob">
+            <polygon points="104,82 128,64 128,100" fill="#E39B74"/>
+            <ellipse cx="74" cy="82" rx="34" ry="22" fill="#E8AC84"/>
+            <circle cx="56" cy="78" r="3.2" fill="#4A3F35"/>
+            <path d="M74 68 Q82 82 74 96" stroke="#FAF6F0" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        moon: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#3F516B"/>
+          <g class="anim-bob">
+            <path d="M88 40 A40 40 0 1 0 116 106 A30 30 0 1 1 88 40 Z" fill="#F4DF9E"/>
+            <circle cx="106" cy="54" r="3" fill="#FAF6F0"/>
+            <circle cx="118" cy="72" r="2.2" fill="#FAF6F0"/>
+          </g>
+        </svg>`,
+
+        duck: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6F0F4"/>
+          <g class="anim-bob">
+            <ellipse cx="86" cy="92" rx="30" ry="22" fill="#F4D78C"/>
+            <circle cx="64" cy="62" r="19" fill="#F4D78C"/>
+            <ellipse cx="42" cy="66" rx="10" ry="5.5" fill="#E39D5B"/>
+            <circle cx="59" cy="58" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        bear: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EFE6DA"/>
+          <g class="anim-bob">
+            <circle cx="52" cy="54" r="12" fill="#9D7A5E"/>
+            <circle cx="108" cy="54" r="12" fill="#9D7A5E"/>
+            <circle cx="80" cy="84" r="34" fill="#9D7A5E"/>
+            <ellipse cx="80" cy="92" rx="14" ry="11" fill="#E8D7C3"/>
+            <circle cx="68" cy="78" r="3" fill="#4A3F35"/><circle cx="92" cy="78" r="3" fill="#4A3F35"/>
+            <ellipse cx="80" cy="89" rx="4.5" ry="3.2" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        bird: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6F0F6"/>
+          <g class="anim-bob">
+            <path d="M46 84 C46 58, 90 52, 108 74 L124 66 L116 86 C110 104, 70 112, 46 84 Z" fill="#8CB1C9"/>
+            <polygon points="46,76 32,82 46,88" fill="#E3A45B"/>
+            <circle cx="60" cy="74" r="3.2" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        cake: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F8ECEA"/>
+          <rect x="77" y="44" width="6" height="16" rx="3" fill="#8FAEC4"/>
+          <circle cx="80" cy="38" r="5" fill="#F4D06F"/>
+          <rect x="46" y="60" width="68" height="48" rx="12" fill="#E8B9B0"/>
+          <path d="M46 72 Q63 82 80 72 Q97 82 114 72 V64 H46 Z" fill="#FAF6F0"/>
+        </svg>`,
+
+        crab: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F6EAE2"/>
+          <g class="anim-bob">
+            <circle cx="48" cy="64" r="11" fill="#D97E6A"/>
+            <circle cx="112" cy="64" r="11" fill="#D97E6A"/>
+            <ellipse cx="80" cy="88" rx="30" ry="20" fill="#D97E6A"/>
+            <circle cx="70" cy="72" r="3" fill="#4A3F35"/><circle cx="90" cy="72" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        deer: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAEFE4"/>
+          <g class="anim-bob">
+            <path d="M62 52 L54 34 M58 42 L48 40 M98 52 L106 34 M102 42 L112 40" stroke="#8C6D56" stroke-width="4" stroke-linecap="round"/>
+            <ellipse cx="80" cy="84" rx="28" ry="30" fill="#C9966B"/>
+            <circle cx="68" cy="80" r="3" fill="#4A3F35"/><circle cx="92" cy="80" r="3" fill="#4A3F35"/>
+            <ellipse cx="80" cy="96" rx="6" ry="4" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        drum: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF2E4"/>
+          <line x1="48" y1="46" x2="76" y2="62" stroke="#9E7958" stroke-width="4" stroke-linecap="round"/>
+          <line x1="112" y1="46" x2="84" y2="62" stroke="#9E7958" stroke-width="4" stroke-linecap="round"/>
+          <rect x="46" y="66" width="68" height="42" rx="10" fill="#D9836C"/>
+          <ellipse cx="80" cy="66" rx="34" ry="10" fill="#FAF6F0" stroke="#D8CCB8" stroke-width="2.5"/>
+        </svg>`,
+
+        farm: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8F0E6"/>
+          <polygon points="40,74 80,44 120,74" fill="#D97E6A"/>
+          <rect x="48" y="74" width="64" height="40" fill="#D97E6A"/>
+          <rect x="68" y="88" width="24" height="26" fill="#FAF6F0"/>
+          <line x1="68" y1="88" x2="92" y2="114" stroke="#D97E6A" stroke-width="3"/>
+          <line x1="92" y1="88" x2="68" y2="114" stroke="#D97E6A" stroke-width="3"/>
+        </svg>`,
+
+        gift: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4ECE8"/>
+          <rect x="48" y="66" width="64" height="46" rx="8" fill="#8FAEC4"/>
+          <rect x="44" y="56" width="72" height="14" rx="6" fill="#7D9EC0"/>
+          <rect x="75" y="56" width="10" height="56" fill="#F4D58D"/>
+          <circle cx="72" cy="48" r="8" stroke="#F4D58D" stroke-width="5"/>
+          <circle cx="88" cy="48" r="8" stroke="#F4D58D" stroke-width="5"/>
+        </svg>`,
+
+        goat: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#ECEFE6"/>
+          <g class="anim-bob">
+            <path d="M66 52 Q60 36 68 32 M94 52 Q100 36 92 32" stroke="#B6936C" stroke-width="4.5" stroke-linecap="round"/>
+            <ellipse cx="80" cy="82" rx="26" ry="30" fill="#EFE8DC"/>
+            <path d="M74 112 L80 122 L86 112" fill="#D8CCB8"/>
+            <circle cx="69" cy="78" r="3" fill="#4A3F35"/><circle cx="91" cy="78" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        hand: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F6ECE2"/>
+          <g class="anim-sway" fill="#E8C3A4">
+            <rect x="58" y="74" width="44" height="40" rx="16"/>
+            <rect x="58" y="46" width="8" height="32" rx="4"/>
+            <rect x="70" y="40" width="8" height="36" rx="4"/>
+            <rect x="82" y="42" width="8" height="34" rx="4"/>
+            <rect x="94" y="50" width="8" height="28" rx="4"/>
+            <rect x="44" y="76" width="18" height="8" rx="4" transform="rotate(-25 44 76)"/>
+          </g>
+        </svg>`,
+
+        hill: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E2EFEF"/>
+          <circle cx="106" cy="54" r="12" fill="#F5D37E"/>
+          <path d="M26 112 Q80 54 134 112 Z" fill="#8FB08B"/>
+          <path d="M48 112 Q96 76 134 112 Z" fill="#7D9D7A"/>
+        </svg>`,
+
+        home: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAEFE6"/>
+          <polygon points="40,76 80,42 120,76" fill="#D99B78"/>
+          <rect x="48" y="76" width="64" height="40" rx="6" fill="#FAF6F0" stroke="#D8CCB8" stroke-width="2.5"/>
+          <rect x="72" y="90" width="16" height="26" rx="8" fill="#8C6D56"/>
+          <circle cx="60" cy="90" r="6" fill="#F4D58D"/>
+          <circle cx="100" cy="90" r="6" fill="#F4D58D"/>
+        </svg>`,
+
+        kite: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E4F0F6"/>
+          <g class="anim-sway">
+            <polygon points="80,34 110,66 80,98 50,66" fill="#D99B78"/>
+            <polygon points="80,34 110,66 80,66" fill="#F4D58D"/>
+            <path d="M80 98 Q72 114 84 126" stroke="#8C6D56" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        leaf: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F2ECE1"/>
+          <g class="anim-sway">
+            <path d="M52 108 C44 74, 72 44, 112 44 C112 84, 82 112, 52 108 Z" fill="#8FA893"/>
+            <path d="M44 116 L98 62" stroke="#6E8B74" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        lion: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF3E0"/>
+          <g class="anim-bob">
+            <circle cx="80" cy="82" r="38" fill="#D98B4E"/>
+            <circle cx="80" cy="84" r="24" fill="#F4D07E"/>
+            <circle cx="71" cy="79" r="3" fill="#4A3F35"/><circle cx="89" cy="79" r="3" fill="#4A3F35"/>
+            <polygon points="76,87 84,87 80,92" fill="#6E523E"/>
+          </g>
+        </svg>`,
+
+        milk: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6EEF4"/>
+          <polygon points="58,56 80,42 102,56 102,114 58,114" fill="#FAF6F0" stroke="#C8D6E0" stroke-width="2.5"/>
+          <rect x="58" y="76" width="44" height="22" fill="#8FAEC4"/>
+        </svg>`,
+
+        nest: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAF0E6"/>
+          <ellipse cx="68" cy="74" rx="9" ry="12" fill="#B5D3E6"/>
+          <ellipse cx="82" cy="72" rx="9" ry="12" fill="#FAF6F0"/>
+          <ellipse cx="95" cy="75" rx="9" ry="12" fill="#B5D3E6"/>
+          <path d="M42 82 C42 108, 118 108, 118 82 Z" fill="#9E7958"/>
+        </svg>`,
+
+        pear: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F2EFE4"/>
+          <g class="anim-sway">
+            <path d="M80 46 V36" stroke="#8C6D56" stroke-width="4" stroke-linecap="round"/>
+            <path d="M80 46 C94 46, 102 62, 104 76 C108 94, 98 114, 80 114 C62 114, 52 94, 56 76 C58 62, 66 46, 80 46 Z" fill="#C9D67E"/>
+          </g>
+        </svg>`,
+
+        pond: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E4EFE2"/>
+          <ellipse cx="80" cy="86" rx="44" ry="26" fill="#9EC4D6" stroke="#8FA893" stroke-width="4"/>
+          <circle cx="68" cy="84" r="9" fill="#7FA37A"/>
+          <circle cx="68" cy="84" r="4" fill="#F2B8B2"/>
+        </svg>`,
+
+        rain: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E4EEF4"/>
+          <path d="M52 78 C40 78, 34 68, 38 58 C42 46, 56 42, 68 48 C76 38, 94 40, 100 52 C112 52, 120 62, 116 72 C114 76, 108 78, 102 78 Z" fill="#FAF6F0"/>
+          <g class="anim-bob" stroke="#7D9EC0" stroke-width="4" stroke-linecap="round">
+            <line x1="58" y1="90" x2="54" y2="104"/>
+            <line x1="80" y1="92" x2="76" y2="106"/>
+            <line x1="102" y1="90" x2="98" y2="104"/>
+          </g>
+        </svg>`,
+
+        ring: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F6EEE4"/>
+          <circle cx="80" cy="88" r="24" stroke="#F4C96B" stroke-width="8"/>
+          <polygon points="70,54 90,54 80,66" fill="#8FAEC4"/>
+        </svg>`,
+
+        ship: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E2EEF4"/>
+          <g class="anim-sway">
+            <rect x="64" y="54" width="32" height="24" rx="4" fill="#FAF6F0"/>
+            <rect x="74" y="42" width="12" height="12" fill="#D97E6A"/>
+            <path d="M36 78 H124 L112 104 H48 Z" fill="#6E8B74"/>
+          </g>
+        </svg>`,
+
+        shoe: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4ECE4"/>
+          <path d="M46 66 H76 L86 82 H116 C122 82, 124 94, 118 98 H46 Z" fill="#8FAEC4"/>
+          <rect x="44" y="96" width="76" height="8" rx="4" fill="#FAF6F0"/>
+        </svg>`,
+
+        snow: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#DCEAF2"/>
+          <g class="anim-spin-slow" stroke="#FFFDF9" stroke-width="5" stroke-linecap="round">
+            <line x1="80" y1="40" x2="80" y2="120"/>
+            <line x1="40" y1="80" x2="120" y2="80"/>
+            <line x1="52" y1="52" x2="108" y2="108"/>
+            <line x1="108" y1="52" x2="52" y2="108"/>
+          </g>
+        </svg>`,
+
+        tent: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6EFE4"/>
+          <polygon points="80,44 36,112 124,112" fill="#D99B78"/>
+          <polygon points="80,74 66,112 94,112" fill="#5A4B3F"/>
+        </svg>`,
+
+        // --- 5-LETTER ILLUSTRATIONS (68–100) ---
+        cloud: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E4EFF4"/>
+          <g class="anim-bob">
+            <path d="M48 102 C34 102, 26 90, 30 78 C33 68, 43 62, 54 64 C60 48, 80 42, 95 52 C104 49, 114 54, 118 63 C130 64, 138 76, 135 88 C132 98, 122 102, 112 102 Z" fill="#FFFDF9" stroke="#D2E0E8" stroke-width="3"/>
+            <circle cx="68" cy="83" r="3" fill="#6E787A"/>
+            <circle cx="94" cy="83" r="3" fill="#6E787A"/>
+            <path d="M76 88 Q81 92 86 88" stroke="#6E787A" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        apple: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F6ECE6"/>
+          <g class="anim-sway">
+            <path d="M80 52 C80 40, 86 34, 92 32" stroke="#8C6D56" stroke-width="4.5" stroke-linecap="round"/>
+            <ellipse cx="94" cy="42" rx="11" ry="6" transform="rotate(-24 94 42)" fill="#8FA893"/>
+            <path d="M80 56 C62 48, 44 62, 46 84 C48 104, 64 116, 80 112 C96 116, 112 104, 114 84 C116 62, 98 48, 80 56 Z" fill="#D97E6A"/>
+            <path d="M58 66 Q55 76 58 84" stroke="#FAF6F0" stroke-width="3.5" stroke-linecap="round" opacity="0.75"/>
+          </g>
+        </svg>`,
+
+        snail: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAEFE4"/>
+          <g class="anim-bob">
+            <path d="M38 104 H116 C122 104, 126 98, 122 92 C118 86, 110 88, 106 92 H52 C42 92, 34 98, 38 104 Z" fill="#E8D4B8"/>
+            <path d="M114 88 L112 72 M122 90 L124 74" stroke="#B69B78" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="112" cy="71" r="3" fill="#4A3F35"/>
+            <circle cx="124" cy="73" r="3" fill="#4A3F35"/>
+            <circle cx="76" cy="78" r="24" fill="#D99B78" stroke="#FFFDF9" stroke-width="2.5"/>
+            <path d="M76 78 m-14 0 a14 14 0 1 0 28 0 a10 10 0 1 0 -20 0 a6 6 0 1 0 12 0" stroke="#FAF6F0" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        train: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6EEF2"/>
+          <g class="anim-bob">
+            <rect x="46" y="46" width="12" height="18" rx="3" fill="#6E7D7B"/>
+            <rect x="76" y="48" width="40" height="46" rx="8" fill="#8FAEC4"/>
+            <rect x="42" y="64" width="40" height="30" rx="8" fill="#D99B78"/>
+            <rect x="86" y="56" width="20" height="16" rx="4" fill="#FAF6F0"/>
+            <circle cx="56" cy="98" r="10" fill="#4A3F35"/><circle cx="56" cy="98" r="4" fill="#F4D58D"/>
+            <circle cx="84" cy="98" r="10" fill="#4A3F35"/><circle cx="84" cy="98" r="4" fill="#F4D58D"/>
+            <circle cx="108" cy="98" r="10" fill="#4A3F35"/><circle cx="108" cy="98" r="4" fill="#F4D58D"/>
+          </g>
+        </svg>`,
+
+        whale: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E2EFF4"/>
+          <g class="anim-bob">
+            <path d="M84 54 Q80 40 72 42 M84 54 Q88 40 96 42" stroke="#9EC4D6" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M36 86 C36 62, 86 58, 108 78 L126 66 L122 88 C116 106, 56 112, 36 86 Z" fill="#7D9EC0"/>
+            <path d="M40 88 C56 104, 94 104, 112 90 C92 94, 60 94, 40 88 Z" fill="#FAF6F0"/>
+            <circle cx="54" cy="80" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        plant: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F2ECE1"/>
+          <g class="anim-sway">
+            <line x1="80" y1="84" x2="80" y2="54" stroke="#7D9D7A" stroke-width="5" stroke-linecap="round"/>
+            <ellipse cx="64" cy="64" rx="14" ry="8" transform="rotate(-24 64 64)" fill="#8FA893"/>
+            <ellipse cx="96" cy="58" rx="14" ry="8" transform="rotate(24 96 58)" fill="#8FA893"/>
+          </g>
+          <polygon points="56,84 104,84 98,118 62,118" fill="#D99B78"/>
+          <rect x="52" y="78" width="56" height="9" rx="4.5" fill="#C78560"/>
+        </svg>`,
+
+        house: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8EFE4"/>
+          <rect x="98" y="44" width="12" height="22" rx="3" fill="#9E7958"/>
+          <polygon points="36,76 80,40 124,76" fill="#D99B78"/>
+          <rect x="46" y="76" width="68" height="42" rx="6" fill="#FAF6F0" stroke="#D8CCB8" stroke-width="2.5"/>
+          <rect x="72" y="90" width="16" height="28" rx="8" fill="#8C6D56"/>
+          <rect x="54" y="86" width="12" height="12" rx="3" fill="#F4D58D"/>
+          <rect x="94" y="86" width="12" height="12" rx="3" fill="#F4D58D"/>
+        </svg>`,
+
+        sheep: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6EFE4"/>
+          <g class="anim-bob">
+            <circle cx="80" cy="82" r="32" fill="#FAF6F0"/>
+            <circle cx="58" cy="72" r="14" fill="#FAF6F0"/><circle cx="102" cy="72" r="14" fill="#FAF6F0"/>
+            <circle cx="64" cy="96" r="14" fill="#FAF6F0"/><circle cx="96" cy="96" r="14" fill="#FAF6F0"/>
+            <ellipse cx="80" cy="84" rx="18" ry="20" fill="#6E6257"/>
+            <circle cx="73" cy="80" r="2.6" fill="#FFFDF9"/><circle cx="87" cy="80" r="2.6" fill="#FFFDF9"/>
+          </g>
+        </svg>`,
+
+        tiger: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF2E2"/>
+          <g class="anim-bob">
+            <circle cx="52" cy="54" r="11" fill="#E69B56"/>
+            <circle cx="108" cy="54" r="11" fill="#E69B56"/>
+            <circle cx="80" cy="84" r="34" fill="#E69B56"/>
+            <path d="M50 78 H60 M100 78 H110 M80 52 V62" stroke="#4A3F35" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="68" cy="78" r="3" fill="#4A3F35"/><circle cx="92" cy="78" r="3" fill="#4A3F35"/>
+            <polygon points="75,88 85,88 80,93" fill="#D97E6A"/>
+          </g>
+        </svg>`,
+
+        acorn: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4ECE0"/>
+          <g class="anim-bob">
+            <path d="M54 74 H106 V90 C106 106, 80 118, 80 118 C80 118, 54 106, 54 90 Z" fill="#D8B384"/>
+            <rect x="48" y="60" width="64" height="16" rx="8" fill="#8C6D56"/>
+            <path d="M80 60 V48" stroke="#8C6D56" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </svg>`,
+
+        beach: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#DCEEF2"/>
+          <circle cx="108" cy="52" r="13" fill="#F5D37E"/>
+          <path d="M28 88 H132 V102 H28 Z" fill="#8EC5CC"/>
+          <path d="M26 100 Q80 90 134 100 L122 122 H38 Z" fill="#EFE0C4"/>
+        </svg>`,
+
+        berry: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F8ECEA"/>
+          <g class="anim-bob">
+            <path d="M80 116 C56 100, 48 68, 64 56 C72 50, 88 50, 96 56 C112 68, 104 100, 80 116 Z" fill="#D97E6A"/>
+            <path d="M60 56 Q80 40 100 56 Q80 64 60 56 Z" fill="#7D9D78"/>
+            <circle cx="72" cy="76" r="2.5" fill="#FAF6F0"/><circle cx="88" cy="76" r="2.5" fill="#FAF6F0"/><circle cx="80" cy="92" r="2.5" fill="#FAF6F0"/>
+          </g>
+        </svg>`,
+
+        bread: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF3E4"/>
+          <path d="M44 74 C44 52, 116 52, 116 74 Z" fill="#C9966B"/>
+          <rect x="48" y="72" width="64" height="36" rx="10" fill="#E6C394"/>
+        </svg>`,
+
+        brush: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAF0F6"/>
+          <g class="anim-sway" transform="rotate(-35 80 82)">
+            <rect x="75" y="64" width="10" height="54" rx="5" fill="#C9966B"/>
+            <rect x="73" y="54" width="14" height="12" fill="#B8C2C8"/>
+            <path d="M72 54 C72 38, 88 38, 88 54 Z" fill="#D97E6A"/>
+          </g>
+        </svg>`,
+
+        camel: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF2E0"/>
+          <g class="anim-bob">
+            <path d="M54 90 C54 64, 72 64, 78 78 C84 64, 102 64, 102 90 Z" fill="#D8A46C"/>
+            <rect x="44" y="60" width="12" height="32" rx="6" fill="#D8A46C"/>
+            <ellipse cx="42" cy="60" rx="12" ry="8" fill="#D8A46C"/>
+            <rect x="58" y="88" width="7" height="24" rx="3.5" fill="#C4905A"/>
+            <rect x="92" y="88" width="7" height="24" rx="3.5" fill="#C4905A"/>
+          </g>
+        </svg>`,
+
+        chair: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F2ECE1"/>
+          <rect x="56" y="44" width="48" height="38" rx="8" fill="#C9966B"/>
+          <rect x="52" y="80" width="56" height="10" rx="5" fill="#B38056"/>
+          <rect x="56" y="90" width="8" height="26" rx="4" fill="#9E6E46"/>
+          <rect x="96" y="90" width="8" height="26" rx="4" fill="#9E6E46"/>
+        </svg>`,
+
+        clock: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EAEFF4"/>
+          <circle cx="80" cy="82" r="36" fill="#FAF6F0" stroke="#8FAEC4" stroke-width="6"/>
+          <line x1="80" y1="82" x2="80" y2="58" stroke="#4A3F35" stroke-width="4" stroke-linecap="round"/>
+          <line x1="80" y1="82" x2="98" y2="82" stroke="#D99B78" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="80" cy="82" r="4" fill="#4A3F35"/>
+        </svg>`,
+
+        crown: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF3DC"/>
+          <g class="anim-bob">
+            <polygon points="42,102 42,60 62,80 80,52 98,80 118,60 118,102" fill="#F4C96B" stroke="#D9A84E" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="80" cy="88" r="5" fill="#D97E6A"/>
+          </g>
+        </svg>`,
+
+        earth: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E2EEF4"/>
+          <g class="anim-bob">
+            <circle cx="80" cy="82" r="34" fill="#7D9EC0"/>
+            <path d="M62 62 Q76 58 82 72 Q74 84 60 78 Z" fill="#8FB08B"/>
+            <path d="M88 86 Q102 82 104 96 Q92 106 84 96 Z" fill="#8FB08B"/>
+          </g>
+        </svg>`,
+
+        fairy: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F4ECF6"/>
+          <g class="anim-bob">
+            <ellipse cx="62" cy="76" rx="18" ry="12" transform="rotate(-24 62 76)" fill="#E3F0F7"/>
+            <ellipse cx="98" cy="76" rx="18" ry="12" transform="rotate(24 98 76)" fill="#E3F0F7"/>
+            <polygon points="80,76 64,108 96,108" fill="#E8B9B0"/>
+            <circle cx="80" cy="64" r="12" fill="#F6DEC8"/>
+            <polygon points="114,50 117,57 124,58 119,63 120,70 114,66 108,70 109,63 104,58 111,57" fill="#F4D06F"/>
+          </g>
+        </svg>`,
+
+        flute: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F6EFE2"/>
+          <g class="anim-sway" transform="rotate(-28 80 82)">
+            <rect x="34" y="76" width="92" height="12" rx="6" fill="#E6C384"/>
+            <circle cx="64" cy="82" r="2.5" fill="#6E523E"/>
+            <circle cx="78" cy="82" r="2.5" fill="#6E523E"/>
+            <circle cx="92" cy="82" r="2.5" fill="#6E523E"/>
+            <circle cx="106" cy="82" r="2.5" fill="#6E523E"/>
+          </g>
+        </svg>`,
+
+        grape: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EFEAF4"/>
+          <g class="anim-bob">
+            <path d="M80 52 V40" stroke="#7D9D7A" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="68" cy="66" r="10" fill="#9A86B5"/><circle cx="92" cy="66" r="10" fill="#9A86B5"/>
+            <circle cx="62" cy="82" r="10" fill="#8B76A6"/><circle cx="80" cy="82" r="10" fill="#9A86B5"/><circle cx="98" cy="82" r="10" fill="#8B76A6"/>
+            <circle cx="71" cy="98" r="10" fill="#9A86B5"/><circle cx="89" cy="98" r="10" fill="#9A86B5"/>
+            <circle cx="80" cy="112" r="10" fill="#8B76A6"/>
+          </g>
+        </svg>`,
+
+        heart: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F8ECEA"/>
+          <g class="anim-bob">
+            <path d="M80 114 C44 90, 40 56, 62 52 C72 50, 78 58, 80 64 C82 58, 88 50, 98 52 C120 56, 116 90, 80 114 Z" fill="#D97E6A"/>
+          </g>
+        </svg>`,
+
+        horse: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#F2ECE1"/>
+          <g class="anim-bob">
+            <polygon points="62,54 58,36 72,48" fill="#9E7958"/>
+            <polygon points="98,54 102,36 88,48" fill="#9E7958"/>
+            <rect x="60" y="50" width="40" height="58" rx="18" fill="#B38B60"/>
+            <ellipse cx="80" cy="94" rx="16" ry="12" fill="#E6D2B8"/>
+            <circle cx="70" cy="72" r="3" fill="#4A3F35"/><circle cx="90" cy="72" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        koala: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8EFEA"/>
+          <g class="anim-bob">
+            <circle cx="48" cy="68" r="16" fill="#9AA3A6"/>
+            <circle cx="112" cy="68" r="16" fill="#9AA3A6"/>
+            <circle cx="80" cy="84" r="30" fill="#A9B2B5"/>
+            <ellipse cx="80" cy="88" rx="7" ry="10" fill="#4A3F35"/>
+            <circle cx="67" cy="78" r="3" fill="#4A3F35"/><circle cx="93" cy="78" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        lemon: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF5DC"/>
+          <g class="anim-sway">
+            <ellipse cx="80" cy="82" rx="36" ry="26" fill="#F4D06F"/>
+            <circle cx="44" cy="82" r="6" fill="#F4D06F"/>
+            <circle cx="116" cy="82" r="6" fill="#F4D06F"/>
+          </g>
+        </svg>`,
+
+        mouse: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EFECE8"/>
+          <g class="anim-bob">
+            <circle cx="54" cy="58" r="15" fill="#B5B2AE"/><circle cx="54" cy="58" r="8" fill="#E8B9B0"/>
+            <circle cx="106" cy="58" r="15" fill="#B5B2AE"/><circle cx="106" cy="58" r="8" fill="#E8B9B0"/>
+            <path d="M54 78 C54 62, 106 62, 106 78 C106 96, 86 112, 80 112 C74 112, 54 96, 54 78 Z" fill="#C4C1BD"/>
+            <circle cx="80" cy="110" r="4" fill="#E39E93"/>
+            <circle cx="70" cy="84" r="3" fill="#4A3F35"/><circle cx="90" cy="84" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        ocean: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E2EFF4"/>
+          <g class="anim-sway" stroke="#7D9EC0" stroke-width="6" stroke-linecap="round">
+            <path d="M34 68 Q57 56 80 68 T126 68"/>
+            <path d="M34 86 Q57 74 80 86 T126 86"/>
+            <path d="M34 104 Q57 92 80 104 T126 104"/>
+          </g>
+        </svg>`,
+
+        panda: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E8EFE6"/>
+          <g class="anim-bob">
+            <circle cx="52" cy="54" r="12" fill="#4A3F35"/>
+            <circle cx="108" cy="54" r="12" fill="#4A3F35"/>
+            <circle cx="80" cy="84" r="34" fill="#FAF6F0" stroke="#D8CCB8" stroke-width="2.5"/>
+            <ellipse cx="67" cy="80" rx="8" ry="10" transform="rotate(-15 67 80)" fill="#4A3F35"/>
+            <ellipse cx="93" cy="80" rx="8" ry="10" transform="rotate(15 93 80)" fill="#4A3F35"/>
+            <circle cx="67" cy="79" r="2.5" fill="#FFFDF9"/><circle cx="93" cy="79" r="2.5" fill="#FFFDF9"/>
+            <ellipse cx="80" cy="92" rx="5" ry="3.5" fill="#4A3F35"/>
+          </g>
+        </svg>`,
+
+        peach: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#FDF0E6"/>
+          <g class="anim-sway">
+            <ellipse cx="92" cy="46" rx="11" ry="6" transform="rotate(-24 92 46)" fill="#8FA893"/>
+            <path d="M80 56 C58 50, 46 70, 52 92 C58 108, 74 114, 80 116 C86 114, 102 108, 108 92 C114 70, 102 50, 80 56 Z" fill="#F2A47E"/>
+          </g>
+        </svg>`,
+
+        piano: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EFEAE2"/>
+          <rect x="40" y="56" width="80" height="52" rx="8" fill="#FAF6F0" stroke="#4A3F35" stroke-width="3"/>
+          <line x1="60" y1="56" x2="60" y2="108" stroke="#4A3F35" stroke-width="2"/>
+          <line x1="80" y1="56" x2="80" y2="108" stroke="#4A3F35" stroke-width="2"/>
+          <line x1="100" y1="56" x2="100" y2="108" stroke="#4A3F35" stroke-width="2"/>
+          <rect x="55" y="56" width="10" height="28" rx="2" fill="#4A3F35"/>
+          <rect x="75" y="56" width="10" height="28" rx="2" fill="#4A3F35"/>
+          <rect x="95" y="56" width="10" height="28" rx="2" fill="#4A3F35"/>
+        </svg>`,
+
+        robot: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#E6EEF4"/>
+          <g class="anim-bob">
+            <line x1="80" y1="48" x2="80" y2="34" stroke="#7D9EC0" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="80" cy="32" r="5" fill="#D99B78"/>
+            <rect x="50" y="48" width="60" height="44" rx="12" fill="#9EBCD1"/>
+            <circle cx="68" cy="68" r="6" fill="#F4D58D"/>
+            <circle cx="92" cy="68" r="6" fill="#F4D58D"/>
+            <rect x="66" y="80" width="28" height="5" rx="2.5" fill="#FAF6F0"/>
+            <rect x="56" y="96" width="48" height="20" rx="8" fill="#8FAEC4"/>
+          </g>
+        </svg>`,
+
+        zebra: `<svg viewBox="0 0 160 160" fill="none">
+          <circle cx="80" cy="82" r="56" fill="#EFECE6"/>
+          <g class="anim-bob">
+            <polygon points="62,54 58,36 72,48" fill="#FAF6F0" stroke="#4A3F35" stroke-width="2.5"/>
+            <polygon points="98,54 102,36 88,48" fill="#FAF6F0" stroke="#4A3F35" stroke-width="2.5"/>
+            <rect x="60" y="50" width="40" height="58" rx="18" fill="#FAF6F0" stroke="#4A3F35" stroke-width="2.5"/>
+            <path d="M60 66 H72 M100 66 H88 M60 78 H70 M100 78 H90" stroke="#4A3F35" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="70" cy="72" r="3" fill="#4A3F35"/><circle cx="90" cy="72" r="3" fill="#4A3F35"/>
+          </g>
+        </svg>`
+      };
+
+      /* ======================================================================
+         3. 100 PROGRESSIVE WORD FLASHCARDS (Levels 1–33: 3-Letter, 34–67: 4-Letter, 68–100: 5-Letter)
+         ====================================================================== */
+      const WORD_CARDS = [
+        // --- LEVELS 1–33: 3-LETTER WORDS (33 words) ---
+        { word: 'BAT', phonics: ['buh', 'ah', 'tuh'], art: 'bat' },
+        { word: 'SUN', phonics: ['suh', 'uh', 'nuh'], art: 'sun' },
+        { word: 'CAT', phonics: ['kuh', 'ah', 'tuh'], art: 'cat' },
+        { word: 'DOG', phonics: ['duh', 'aw', 'guh'], art: 'dog' },
+        { word: 'FOX', phonics: ['fuh', 'aw', 'ks'], art: 'fox' },
+        { word: 'BEE', phonics: ['buh', 'ee', 'ee'], art: 'bee' },
+        { word: 'OWL', phonics: ['ow', 'wuh', 'luh'], art: 'owl' },
+        { word: 'CUP', phonics: ['kuh', 'uh', 'puh'], art: 'cup' },
+        { word: 'HAT', phonics: ['huh', 'ah', 'tuh'], art: 'hat' },
+        { word: 'PIG', phonics: ['puh', 'ih', 'guh'], art: 'pig' },
+        { word: 'BUS', phonics: ['buh', 'uh', 'suh'], art: 'bus' },
+        { word: 'CAR', phonics: ['kuh', 'ar', 'ruh'], art: 'car' },
+        { word: 'BED', phonics: ['buh', 'eh', 'duh'], art: 'bed' },
+        { word: 'BUG', phonics: ['buh', 'uh', 'guh'], art: 'bug' },
+        { word: 'HEN', phonics: ['huh', 'eh', 'nuh'], art: 'hen' },
+        { word: 'COW', phonics: ['kuh', 'ow', 'wuh'], art: 'cow' },
+        { word: 'ANT', phonics: ['ah', 'nuh', 'tuh'], art: 'ant' },
+        { word: 'JAR', phonics: ['juh', 'ar', 'ruh'], art: 'jar' },
+        { word: 'KEY', phonics: ['kuh', 'ee', 'ee'], art: 'key' },
+        { word: 'MAP', phonics: ['muh', 'ah', 'puh'], art: 'map' },
+        { word: 'NET', phonics: ['nuh', 'eh', 'tuh'], art: 'net' },
+        { word: 'PEN', phonics: ['puh', 'eh', 'nuh'], art: 'pen' },
+        { word: 'POT', phonics: ['puh', 'aw', 'tuh'], art: 'pot' },
+        { word: 'RUG', phonics: ['ruh', 'uh', 'guh'], art: 'rug' },
+        { word: 'WEB', phonics: ['wuh', 'eh', 'buh'], art: 'web' },
+        { word: 'BOX', phonics: ['buh', 'aw', 'ks'], art: 'box' },
+        { word: 'FAN', phonics: ['fuh', 'ah', 'nuh'], art: 'fan' },
+        { word: 'GEM', phonics: ['juh', 'eh', 'muh'], art: 'gem' },
+        { word: 'ICE', phonics: ['eye', 'suh', 'eh'], art: 'ice' },
+        { word: 'LOG', phonics: ['luh', 'aw', 'guh'], art: 'log' },
+        { word: 'MUG', phonics: ['muh', 'uh', 'guh'], art: 'mug' },
+        { word: 'NUT', phonics: ['nuh', 'uh', 'tuh'], art: 'nut' },
+        { word: 'PIE', phonics: ['puh', 'eye', 'eh'], art: 'pie' },
+
+        // --- LEVELS 34–67: 4-LETTER WORDS (34 words) ---
+        { word: 'BALL', phonics: ['buh', 'aw', 'luh', 'luh'], art: 'ball' },
+        { word: 'JUMP', phonics: ['juh', 'uh', 'muh', 'puh'], art: 'jump' },
+        { word: 'STAR', phonics: ['suh', 'tuh', 'ar', 'ruh'], art: 'star' },
+        { word: 'FROG', phonics: ['fuh', 'ruh', 'aw', 'guh'], art: 'frog' },
+        { word: 'BOAT', phonics: ['buh', 'oh', 'oh', 'tuh'], art: 'boat' },
+        { word: 'TREE', phonics: ['tuh', 'ruh', 'ee', 'ee'], art: 'tree' },
+        { word: 'FISH', phonics: ['fuh', 'ih', 'shuh', 'shuh'], art: 'fish' },
+        { word: 'MOON', phonics: ['muh', 'oo', 'oo', 'nuh'], art: 'moon' },
+        { word: 'DUCK', phonics: ['duh', 'uh', 'kuh', 'kuh'], art: 'duck' },
+        { word: 'BEAR', phonics: ['buh', 'air', 'air', 'ruh'], art: 'bear' },
+        { word: 'BIRD', phonics: ['buh', 'er', 'ruh', 'duh'], art: 'bird' },
+        { word: 'CAKE', phonics: ['kuh', 'ay', 'kuh', 'eh'], art: 'cake' },
+        { word: 'CRAB', phonics: ['kuh', 'ruh', 'ah', 'buh'], art: 'crab' },
+        { word: 'DEER', phonics: ['duh', 'ee', 'ee', 'ruh'], art: 'deer' },
+        { word: 'DRUM', phonics: ['duh', 'ruh', 'uh', 'muh'], art: 'drum' },
+        { word: 'FARM', phonics: ['fuh', 'ar', 'ruh', 'muh'], art: 'farm' },
+        { word: 'GIFT', phonics: ['guh', 'ih', 'fuh', 'tuh'], art: 'gift' },
+        { word: 'GOAT', phonics: ['guh', 'oh', 'oh', 'tuh'], art: 'goat' },
+        { word: 'HAND', phonics: ['huh', 'ah', 'nuh', 'duh'], art: 'hand' },
+        { word: 'HILL', phonics: ['huh', 'ih', 'luh', 'luh'], art: 'hill' },
+        { word: 'HOME', phonics: ['huh', 'oh', 'muh', 'eh'], art: 'home' },
+        { word: 'KITE', phonics: ['kuh', 'eye', 'tuh', 'eh'], art: 'kite' },
+        { word: 'LEAF', phonics: ['luh', 'ee', 'ee', 'fuh'], art: 'leaf' },
+        { word: 'LION', phonics: ['luh', 'eye', 'aw', 'nuh'], art: 'lion' },
+        { word: 'MILK', phonics: ['muh', 'ih', 'luh', 'kuh'], art: 'milk' },
+        { word: 'NEST', phonics: ['nuh', 'eh', 'suh', 'tuh'], art: 'nest' },
+        { word: 'PEAR', phonics: ['puh', 'air', 'air', 'ruh'], art: 'pear' },
+        { word: 'POND', phonics: ['puh', 'aw', 'nuh', 'duh'], art: 'pond' },
+        { word: 'RAIN', phonics: ['ruh', 'ay', 'ay', 'nuh'], art: 'rain' },
+        { word: 'RING', phonics: ['ruh', 'ih', 'nuh', 'guh'], art: 'ring' },
+        { word: 'SHIP', phonics: ['shuh', 'shuh', 'ih', 'puh'], art: 'ship' },
+        { word: 'SHOE', phonics: ['shuh', 'shuh', 'oo', 'oo'], art: 'shoe' },
+        { word: 'SNOW', phonics: ['suh', 'nuh', 'oh', 'wuh'], art: 'snow' },
+        { word: 'TENT', phonics: ['tuh', 'eh', 'nuh', 'tuh'], art: 'tent' },
+
+        // --- LEVELS 68–100: 5-LETTER WORDS (33 words) ---
+        { word: 'CLOUD', phonics: ['kuh', 'luh', 'ow', 'ow', 'duh'], art: 'cloud' },
+        { word: 'APPLE', phonics: ['ah', 'puh', 'puh', 'luh', 'eh'], art: 'apple' },
+        { word: 'SNAIL', phonics: ['suh', 'nuh', 'ay', 'ay', 'luh'], art: 'snail' },
+        { word: 'TRAIN', phonics: ['tuh', 'ruh', 'ay', 'ay', 'nuh'], art: 'train' },
+        { word: 'WHALE', phonics: ['wuh', 'huh', 'ay', 'luh', 'eh'], art: 'whale' },
+        { word: 'PLANT', phonics: ['puh', 'luh', 'ah', 'nuh', 'tuh'], art: 'plant' },
+        { word: 'HOUSE', phonics: ['huh', 'ow', 'ow', 'suh', 'eh'], art: 'house' },
+        { word: 'SHEEP', phonics: ['shuh', 'shuh', 'ee', 'ee', 'puh'], art: 'sheep' },
+        { word: 'TIGER', phonics: ['tuh', 'eye', 'guh', 'er', 'ruh'], art: 'tiger' },
+        { word: 'ACORN', phonics: ['ay', 'kuh', 'or', 'ruh', 'nuh'], art: 'acorn' },
+        { word: 'BEACH', phonics: ['buh', 'ee', 'ee', 'chuh', 'chuh'], art: 'beach' },
+        { word: 'BERRY', phonics: ['buh', 'eh', 'ruh', 'ruh', 'ee'], art: 'berry' },
+        { word: 'BREAD', phonics: ['buh', 'ruh', 'eh', 'eh', 'duh'], art: 'bread' },
+        { word: 'BRUSH', phonics: ['buh', 'ruh', 'uh', 'shuh', 'shuh'], art: 'brush' },
+        { word: 'CAMEL', phonics: ['kuh', 'ah', 'muh', 'eh', 'luh'], art: 'camel' },
+        { word: 'CHAIR', phonics: ['chuh', 'chuh', 'air', 'air', 'ruh'], art: 'chair' },
+        { word: 'CLOCK', phonics: ['kuh', 'luh', 'aw', 'kuh', 'kuh'], art: 'clock' },
+        { word: 'CROWN', phonics: ['kuh', 'ruh', 'ow', 'wuh', 'nuh'], art: 'crown' },
+        { word: 'EARTH', phonics: ['er', 'er', 'ruh', 'thuh', 'thuh'], art: 'earth' },
+        { word: 'FAIRY', phonics: ['fuh', 'air', 'air', 'ruh', 'ee'], art: 'fairy' },
+        { word: 'FLUTE', phonics: ['fuh', 'luh', 'oo', 'tuh', 'eh'], art: 'flute' },
+        { word: 'GRAPE', phonics: ['guh', 'ruh', 'ay', 'puh', 'eh'], art: 'grape' },
+        { word: 'HEART', phonics: ['huh', 'ar', 'ar', 'ruh', 'tuh'], art: 'heart' },
+        { word: 'HORSE', phonics: ['huh', 'or', 'ruh', 'suh', 'eh'], art: 'horse' },
+        { word: 'KOALA', phonics: ['kuh', 'oh', 'ah', 'luh', 'ah'], art: 'koala' },
+        { word: 'LEMON', phonics: ['luh', 'eh', 'muh', 'aw', 'nuh'], art: 'lemon' },
+        { word: 'MOUSE', phonics: ['muh', 'ow', 'ow', 'suh', 'eh'], art: 'mouse' },
+        { word: 'OCEAN', phonics: ['oh', 'shuh', 'eh', 'ah', 'nuh'], art: 'ocean' },
+        { word: 'PANDA', phonics: ['puh', 'ah', 'nuh', 'duh', 'ah'], art: 'panda' },
+        { word: 'PEACH', phonics: ['puh', 'ee', 'ee', 'chuh', 'chuh'], art: 'peach' },
+        { word: 'PIANO', phonics: ['puh', 'ee', 'ah', 'nuh', 'oh'], art: 'piano' },
+        { word: 'ROBOT', phonics: ['ruh', 'oh', 'buh', 'aw', 'tuh'], art: 'robot' },
+        { word: 'ZEBRA', phonics: ['zuh', 'ee', 'buh', 'ruh', 'ah'], art: 'zebra' }
+      ];
+
+      /* ======================================================================
+         4. GAME STATE & DOM REFERENCES
+         ====================================================================== */
+      const state = {
+        cardIndex: 0,
+        uppercase: true,
+        slots: [],
+        tiles: [],
+        solved: false,
+        soundingOut: false
+      };
+
+      const btnCardPicker = document.getElementById('btn-card-picker');
+      const cardProgressLabel = document.getElementById('card-progress-label');
+      const cardPopover = document.getElementById('card-popover');
+      const cardGridList = document.getElementById('card-grid-list');
+      const btnPrevCard = document.getElementById('btn-prev-card');
+      const btnNextCardMini = document.getElementById('btn-next-card-mini');
+
+      const btnCaseToggle = document.getElementById('btn-case-toggle');
+      const caseToggleLabel = document.getElementById('case-toggle-label');
+      const btnHint = document.getElementById('btn-hint');
+      const btnStartOver = document.getElementById('btn-start-over');
+      const btnSound = document.getElementById('btn-sound');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+
+      const flashcard = document.getElementById('flashcard');
+      const speakerBadge = document.getElementById('speaker-badge');
+      const btnSoundOut = document.getElementById('btn-sound-out');
+      const flashcardArt = document.getElementById('flashcard-art');
+      const flashcardCaption = document.getElementById('flashcard-caption');
+
+      const slotsRow = document.getElementById('slots-row');
+      const tilesTray = document.getElementById('tiles-tray');
+      const dragLayer = document.getElementById('drag-layer');
+
+      const solvedActions = document.getElementById('solved-actions');
+      const btnHearAgain = document.getElementById('btn-hear-again');
+      const btnNextWord = document.getElementById('btn-next-word');
+
+      const sparkleCanvas = document.getElementById('sparkle-canvas');
+      const sctx = sparkleCanvas.getContext('2d');
+      const sparkles = [];
+
+      /* ======================================================================
+         5. HELPER FUNCTIONS: FORMAT CASE, JUMBLE LETTERS & LEVEL PICKER
+         ====================================================================== */
+      function formatChar(ch) {
+        return state.uppercase ? ch.toUpperCase() : ch.toLowerCase();
+      }
+
+      function shuffleLetters(lettersArr) {
+        const copy = lettersArr.map((item, idx) => ({ ...item, origIndex: idx }));
+        if (copy.length <= 1) return copy;
+
+        for (let attempt = 0; attempt < 12; attempt++) {
+          for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+          }
+          const stillSameOrder = copy.every((item, idx) => item.char === lettersArr[idx].char);
+          if (!stillSameOrder) break;
+        }
+        return copy;
+      }
+
+      function renderCardPickerGrid() {
+        cardGridList.innerHTML = '';
+        WORD_CARDS.forEach((card, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const active = idx === state.cardIndex;
+          btn.className = active
+            ? 'cozy-btn h-8 rounded-xl bg-[#8FA893] border border-[#6E8B74] text-xs font-black text-[#FFFDF9] shadow-2xs'
+            : 'cozy-btn h-8 rounded-xl bg-white hover:bg-[#F2ECE1] border border-[#E2D6C3] text-xs font-extrabold text-[#4A3F35]';
+          btn.textContent = String(idx + 1);
+          btn.title = `${card.word.length} Letters`;
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            cardPopover.classList.add('hidden');
+            btnCardPicker.setAttribute('aria-expanded', 'false');
+            loadWordCard(idx, true);
+          });
+          cardGridList.appendChild(btn);
+        });
+      }
+
+      function triggerSpeakerPulse(durationMs = 850) {
+        speakerBadge.classList.add('speaking-pulse');
+        clearTimeout(speakerBadge._pulseTimer);
+        speakerBadge._pulseTimer = setTimeout(() => {
+          speakerBadge.classList.remove('speaking-pulse');
+        }, durationMs);
+      }
+
+      function speakCurrentWord() {
+        const card = WORD_CARDS[state.cardIndex];
+        if (!card) return;
+        triggerSpeakerPulse(900);
+        audio.speak(card.word.toLowerCase(), 0.82);
+      }
+
+      function soundOutCurrentWord() {
+        if (state.soundingOut) return;
+        const card = WORD_CARDS[state.cardIndex];
+        if (!card) return;
+        state.soundingOut = true;
+        btnSoundOut.classList.add('bg-[#F4D58D]', 'border-[#DFC074]');
+
+        let step = 0;
+        const speakNextSound = () => {
+          if (step < card.phonics.length) {
+            const slotEl = slotsRow.children[step];
+            if (slotEl) {
+              slotEl.classList.add('is-hovered');
+              setTimeout(() => slotEl.classList.remove('is-hovered'), 480);
+            }
+            audio.speak(card.phonics[step], 0.82);
+            step++;
+            setTimeout(speakNextSound, 640);
+          } else {
+            triggerSpeakerPulse(900);
+            audio.speak(card.word.toLowerCase(), 0.82);
+            state.soundingOut = false;
+            btnSoundOut.classList.remove('bg-[#F4D58D]', 'border-[#DFC074]');
+          }
+        };
+
+        speakNextSound();
+      }
+
+      /* ======================================================================
+         6. LOAD WORD CARD, RENDER SLOTS & TILES, AND DRAG-ONLY PLACEMENT
+         ====================================================================== */
+      function loadWordCard(index, speakOnLoad = false) {
+        state.cardIndex = ((index % WORD_CARDS.length) + WORD_CARDS.length) % WORD_CARDS.length;
+        state.solved = false;
+        state.soundingOut = false;
+
+        const card = WORD_CARDS[state.cardIndex];
+        const letters = card.word.split('');
+
+        cardProgressLabel.textContent = `${letters.length} Letters • ${state.cardIndex + 1} / ${WORD_CARDS.length}`;
+        renderCardPickerGrid();
+
+        flashcard.classList.remove('card-enter');
+        void flashcard.offsetWidth;
+        flashcard.classList.add('card-enter');
+        flashcardArt.innerHTML = ILLUSTRATIONS[card.art] || '';
+        flashcardCaption.textContent = 'Drag each letter into a box below';
+        flashcardCaption.className = 'text-xs sm:text-sm font-extrabold tracking-wide text-[#7E7063]';
+        solvedActions.classList.add('hidden');
+
+        state.slots = letters.map((ch, idx) => ({
+          slotIndex: idx,
+          expectedChar: ch,
+          phonetic: card.phonics[idx],
+          filledByTileId: null
+        }));
+
+        const rawTiles = letters.map((ch, idx) => ({
+          tileId: idx,
+          char: ch,
+          phonetic: card.phonics[idx],
+          used: false
+        }));
+        state.tiles = shuffleLetters(rawTiles);
+
+        renderSlotsAndTiles();
+
+        if (speakOnLoad) {
+          setTimeout(() => speakCurrentWord(), 240);
+        }
+      }
+
+      function renderSlotsAndTiles() {
+        const card = WORD_CARDS[state.cardIndex];
+        const isFiveLetter = card.word.length >= 5;
+        const boxSizeClass = isFiveLetter
+          ? 'w-14 h-16 sm:w-20 sm:h-24 text-2xl sm:text-4xl'
+          : 'w-16 h-20 sm:w-24 sm:h-28 text-3xl sm:text-5xl';
+
+        // 1. Render Transparent Target Word Boxes
+        slotsRow.innerHTML = '';
+        state.slots.forEach((slot) => {
+          const slotEl = document.createElement('div');
+          slotEl.dataset.slotIndex = String(slot.slotIndex);
+          slotEl.className = `letter-slot ${boxSizeClass} rounded-2xl flex items-center justify-center font-black select-none`;
+
+          if (slot.filledByTileId !== null) {
+            const tile = state.tiles.find((t) => t.tileId === slot.filledByTileId);
+            slotEl.classList.add('is-filled');
+            if (state.solved) slotEl.classList.add('is-completed');
+            slotEl.textContent = formatChar(tile ? tile.char : slot.expectedChar);
+            slotEl.title = 'Tap to hear this letter sound';
+
+            // Tapping a placed box speaks its phonetic sound
+            slotEl.addEventListener('click', () => {
+              audio.playWoodTap(1.1);
+              audio.speak(slot.phonetic, 0.84);
+            });
+          }
+
+          slotsRow.appendChild(slotEl);
+        });
+
+        // 2. Render Jumbled Stoneware Letter Blocks in Bottom Tray
+        tilesTray.innerHTML = '';
+        state.tiles.forEach((tile) => {
+          const tileEl = document.createElement('div');
+          tileEl.dataset.tileId = String(tile.tileId);
+          tileEl.className = `wood-tile ${boxSizeClass} rounded-2xl flex items-center justify-center font-black text-[#4A3F35] select-none`;
+          if (tile.used) tileEl.classList.add('is-used');
+          tileEl.textContent = formatChar(tile.char);
+
+          if (!tile.used) {
+            attachTileDragAndTap(tileEl, tile);
+          }
+
+          tilesTray.appendChild(tileEl);
+        });
+      }
+
+      function placeTileIntoSlot(tile, slotIndex) {
+        const slot = state.slots[slotIndex];
+        if (!slot || slot.filledByTileId !== null) return false;
+
+        if (tile.char === slot.expectedChar) {
+          tile.used = true;
+          slot.filledByTileId = tile.tileId;
+          renderSlotsAndTiles();
+
+          const placedEl = slotsRow.children[slotIndex];
+          if (placedEl) {
+            placedEl.classList.add('slot-pop');
+            const rect = placedEl.getBoundingClientRect();
+            spawnSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, '#F4D58D', 10);
+          }
+
+          audio.playWoodTap(1.18);
+          // Speak phonetic sound ONLY after letter is placed into the box
+          audio.speak(slot.phonetic, 0.84);
+
+          checkWordCompletion();
+          return true;
+        }
+
+        // Gentle wiggle if dropped into the wrong box
+        const targetSlotEl = slotsRow.children[slotIndex];
+        if (targetSlotEl) {
+          targetSlotEl.classList.remove('gentle-wiggle');
+          void targetSlotEl.offsetWidth;
+          targetSlotEl.classList.add('gentle-wiggle');
+        }
+        audio.playSoftWiggle();
+        return false;
+      }
+
+      function checkWordCompletion() {
+        const allFilled = state.slots.every((s) => s.filledByTileId !== null);
+        if (!allFilled) return;
+
+        state.solved = true;
+        renderSlotsAndTiles();
+
+        const card = WORD_CARDS[state.cardIndex];
+        flashcardCaption.textContent = formatChar(card.word);
+        flashcardCaption.className = 'text-lg sm:text-xl font-black tracking-widest text-[#6E8B74]';
+        solvedActions.classList.remove('hidden');
+
+        const cardRect = flashcard.getBoundingClientRect();
+        spawnSparkles(cardRect.left + cardRect.width / 2, cardRect.top + cardRect.height / 2, '#F4D58D', 24);
+        audio.playWordCelebrationChord();
+
+        setTimeout(() => {
+          triggerSpeakerPulse(1000);
+          audio.speak(card.word.toLowerCase(), 0.8);
+        }, 420);
+      }
+
+      function attachTileDragAndTap(tileEl, tile) {
+        let pointerId = null;
+        let startX = 0;
+        let startY = 0;
+        let dragging = false;
+        let ghostEl = null;
+        let hoveredSlotIdx = -1;
+
+        const clearHoveredSlots = () => {
+          Array.from(slotsRow.children).forEach((el) => el.classList.remove('is-hovered'));
+          hoveredSlotIdx = -1;
+        };
+
+        const findBestSlotUnderPoint = (clientX, clientY) => {
+          let bestIdx = -1;
+          let bestDist = 72;
+          Array.from(slotsRow.children).forEach((el, idx) => {
+            if (state.slots[idx].filledByTileId !== null) return;
+            const r = el.getBoundingClientRect();
+            const cx = r.left + r.width / 2;
+            const cy = r.top + r.height / 2;
+            const dist = Math.hypot(clientX - cx, clientY - cy);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = idx;
+            }
+          });
+          return bestIdx;
+        };
+
+        tileEl.addEventListener('pointerdown', (e) => {
+          if (state.solved || tile.used) return;
+          e.preventDefault();
+          audio.ensureContext();
+          pointerId = e.pointerId;
+          startX = e.clientX;
+          startY = e.clientY;
+          dragging = false;
+          try {
+            tileEl.setPointerCapture(pointerId);
+          } catch (_) {}
+        });
+
+        tileEl.addEventListener('pointermove', (e) => {
+          if (e.pointerId !== pointerId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
+
+          if (!dragging && Math.hypot(dx, dy) > 8) {
+            dragging = true;
+            // Quiet drag: do NOT play phonics while dragging
+            tileEl.style.opacity = '0.28';
+
+            const rect = tileEl.getBoundingClientRect();
+            ghostEl = tileEl.cloneNode(true);
+            ghostEl.classList.add('is-dragging');
+            ghostEl.style.opacity = '1';
+            ghostEl.style.position = 'fixed';
+            ghostEl.style.width = `${rect.width}px`;
+            ghostEl.style.height = `${rect.height}px`;
+            ghostEl.style.left = `${e.clientX}px`;
+            ghostEl.style.top = `${e.clientY}px`;
+            ghostEl.style.transform = 'translate(-50%, -50%) scale(1.08)';
+            ghostEl.style.margin = '0';
+            dragLayer.appendChild(ghostEl);
+          }
+
+          if (dragging && ghostEl) {
+            ghostEl.style.left = `${e.clientX}px`;
+            ghostEl.style.top = `${e.clientY}px`;
+
+            const nextHover = findBestSlotUnderPoint(e.clientX, e.clientY);
+            if (nextHover !== hoveredSlotIdx) {
+              clearHoveredSlots();
+              hoveredSlotIdx = nextHover;
+              if (hoveredSlotIdx !== -1 && slotsRow.children[hoveredSlotIdx]) {
+                slotsRow.children[hoveredSlotIdx].classList.add('is-hovered');
+              }
+            }
+          }
+        });
+
+        const endPointer = (e) => {
+          if (e.pointerId !== pointerId) return;
+          try {
+            tileEl.releasePointerCapture(pointerId);
+          } catch (_) {}
+
+          if (dragging) {
+            if (ghostEl) {
+              ghostEl.remove();
+              ghostEl = null;
+            }
+            tileEl.style.opacity = '';
+            const dropIdx = hoveredSlotIdx !== -1 ? hoveredSlotIdx : findBestSlotUnderPoint(e.clientX, e.clientY);
+            clearHoveredSlots();
+
+            if (dropIdx !== -1) {
+              placeTileIntoSlot(tile, dropIdx);
+            } else {
+              audio.playSoftWiggle();
+            }
+          } else {
+            // Tapping a letter block gives a gentle hop & speaks its phonetic sound (does NOT auto-fill)
+            tileEl.classList.remove('tile-tap-nudge');
+            void tileEl.offsetWidth;
+            tileEl.classList.add('tile-tap-nudge');
+            audio.playWoodTap(1.05);
+            audio.speak(tile.phonetic, 0.84);
+          }
+
+          pointerId = null;
+          dragging = false;
+        };
+
+        tileEl.addEventListener('pointerup', endPointer);
+        tileEl.addEventListener('pointercancel', endPointer);
+      }
+
+      /* ======================================================================
+         7. GENTLE SPARKLE PARTICLES & UI CONTROLS
+         ====================================================================== */
+      function spawnSparkles(x, y, color = '#F4D58D', count = 12) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 45 + Math.random() * 85;
+          sparkles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 20,
+            life: 0.75 + Math.random() * 0.35,
+            maxLife: 1.0,
+            color,
+            size: 3.5 + Math.random() * 3
+          });
+        }
+      }
+
+      let lastFrameMs = performance.now();
+      function animateSparkles(nowMs) {
+        const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameMs) / 1000));
+        lastFrameMs = nowMs;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(window.innerWidth * dpr);
+        const h = Math.round(window.innerHeight * dpr);
+        if (sparkleCanvas.width !== w || sparkleCanvas.height !== h) {
+          sparkleCanvas.width = w;
+          sparkleCanvas.height = h;
+        }
+
+        sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        sctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+          const sp = sparkles[i];
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          sp.vy += 90 * dt;
+          sp.life -= dt;
+          if (sp.life <= 0) {
+            sparkles.splice(i, 1);
+            continue;
+          }
+          sctx.save();
+          sctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
+          sctx.fillStyle = sp.color;
+          sctx.beginPath();
+          sctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.restore();
+        }
+
+        requestAnimationFrame(animateSparkles);
+      }
+
+      // Level Picker Popover Controls
+      btnCardPicker.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const wasHidden = cardPopover.classList.contains('hidden');
+        cardPopover.classList.toggle('hidden', !wasHidden);
+        btnCardPicker.setAttribute('aria-expanded', String(wasHidden));
+        if (wasHidden) {
+          const activeBtn = cardGridList.children[state.cardIndex];
+          if (activeBtn) activeBtn.scrollIntoView({ block: 'nearest' });
+        }
+      });
+
+      btnPrevCard.addEventListener('click', (e) => {
+        e.stopPropagation();
+        loadWordCard(state.cardIndex - 1, true);
+      });
+
+      btnNextCardMini.addEventListener('click', (e) => {
+        e.stopPropagation();
+        loadWordCard(state.cardIndex + 1, true);
+      });
+
+      document.addEventListener('pointerdown', (e) => {
+        if (!cardPopover.contains(e.target) && !btnCardPicker.contains(e.target)) {
+          cardPopover.classList.add('hidden');
+          btnCardPicker.setAttribute('aria-expanded', 'false');
+        }
+      });
+
+      // Uppercase / Lowercase Toggle
+      btnCaseToggle.addEventListener('click', () => {
+        state.uppercase = !state.uppercase;
+        caseToggleLabel.textContent = state.uppercase ? 'ABC' : 'abc';
+        renderSlotsAndTiles();
+        if (state.solved) {
+          flashcardCaption.textContent = formatChar(WORD_CARDS[state.cardIndex].word);
+        }
+        audio.playWoodTap(1.12);
+      });
+
+      // Gentle Hint Lantern (pulses the next empty box & matching letter tile)
+      btnHint.addEventListener('click', () => {
+        if (state.solved) return;
+        const nextSlot = state.slots.find((s) => s.filledByTileId === null);
+        if (!nextSlot) return;
+
+        const matchingTile = state.tiles.find((t) => !t.used && t.char === nextSlot.expectedChar);
+        const slotEl = slotsRow.children[nextSlot.slotIndex];
+        if (slotEl) {
+          slotEl.classList.add('is-hovered');
+          setTimeout(() => slotEl.classList.remove('is-hovered'), 950);
+        }
+
+        if (matchingTile) {
+          const tileEl = tilesTray.querySelector(`[data-tile-id="${matchingTile.tileId}"]`);
+          if (tileEl) {
+            tileEl.classList.remove('tile-tap-nudge');
+            void tileEl.offsetWidth;
+            tileEl.classList.add('tile-tap-nudge');
+          }
+        }
+
+        audio.playWoodTap(1.25);
+        audio.speak(nextSlot.phonetic, 0.84);
+      });
+
+      // Start Over Button (Returns to Level 1)
+      btnStartOver.addEventListener('click', () => {
+        cardPopover.classList.add('hidden');
+        btnCardPicker.setAttribute('aria-expanded', 'false');
+        audio.playWoodTap(0.95);
+        loadWordCard(0, true);
+      });
+
+      // Background Music Toggle
+      btnSound.addEventListener('click', () => {
+        const nextBgm = !audio.bgmEnabled;
+        audio.setBgmEnabled(nextBgm);
+        iconSoundOn.classList.toggle('hidden', !nextBgm);
+        iconSoundOff.classList.toggle('hidden', nextBgm);
+        if (nextBgm) {
+          audio.playWoodTap(1.2);
+        }
+      });
+
+      // Flash Card Tap-to-Hear & Sound Out
+      flashcard.addEventListener('click', (e) => {
+        if (btnSoundOut.contains(e.target)) return;
+        speakCurrentWord();
+      });
+
+      flashcard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          speakCurrentWord();
+        }
+      });
+
+      btnSoundOut.addEventListener('click', (e) => {
+        e.stopPropagation();
+        soundOutCurrentWord();
+      });
+
+      btnHearAgain.addEventListener('click', () => {
+        speakCurrentWord();
+      });
+
+      btnNextWord.addEventListener('click', () => {
+        loadWordCard(state.cardIndex + 1, true);
+      });
+
+      // Initialize Game
+      setupHomeScreenLogoAndManifest();
+      loadWordCard(0, false);
+      requestAnimationFrame(animateSparkles);
+    })();
+  </script>
+</body>
+</html>
