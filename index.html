@@ -250,10 +250,10 @@
     </section>
 
     <!-- Big Illustrated Game Cards Grid -->
-    <section aria-label="Games" id="games-grid" class="shelf-enter-2 w-full grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-7 max-w-4xl"></section>
+    <section aria-label="Games" id="games-grid" class="shelf-enter-2 w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 max-w-5xl"></section>
 
     <!-- Cozy Wooden Shelf Ledge with Swaying Botanical Sprouts -->
-    <div class="shelf-enter-3 w-full max-w-4xl flex flex-col items-center pointer-events-none pt-1">
+    <div class="shelf-enter-3 w-full max-w-5xl flex flex-col items-center pointer-events-none pt-1">
       <div class="w-full flex items-end justify-between px-6 sm:px-10 -mb-1">
         <!-- Left Sprout -->
         <svg viewBox="0 0 44 36" class="botanical-sway-left w-9 h-7 sm:w-11 sm:h-9" fill="none">
@@ -297,6 +297,7 @@
         <p class="font-mono text-[#4A3F35]">• index.html <span class="text-[#7A6F64] font-sans">(this Quiet Play Shelf)</span></p>
         <p class="font-mono text-[#4A3F35]">• amazeing/index.html</p>
         <p class="font-mono text-[#4A3F35]">• sticker-stories/index.html</p>
+        <p class="font-mono text-[#4A3F35]">• word-blocks/index.html</p>
       </div>
 
       <div class="space-y-3">
@@ -307,6 +308,10 @@
         <div>
           <label for="input-path-stickers" class="block text-xs font-extrabold text-[#5B5046] mb-1">Sticker Stories Folder Path</label>
           <input id="input-path-stickers" type="text" value="./sticker-stories/" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CCB8] text-sm font-mono text-[#4A3F35] focus:outline-none focus:border-[#8FA893]" />
+        </div>
+        <div>
+          <label for="input-path-wordblocks" class="block text-xs font-extrabold text-[#5B5046] mb-1">Word Blocks Folder Path</label>
+          <input id="input-path-wordblocks" type="text" value="./word-blocks/" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#D8CCB8] text-sm font-mono text-[#4A3F35] focus:outline-none focus:border-[#8FA893]" />
         </div>
       </div>
 
@@ -422,7 +427,7 @@
           const manifestObj = {
             name: 'Quiet Play Shelf',
             short_name: 'Quiet Play Shelf',
-            start_url: '.',
+            start_url: window.location.protocol.startsWith('http') ? window.location.href : '/',
             display: 'standalone',
             background_color: '#FAF6F0',
             theme_color: '#8FA893',
@@ -596,7 +601,8 @@
       const STORAGE_KEY = 'quiet_play_shelf_paths_v1';
       const DEFAULT_PATHS = {
         amazeing: './amazeing/',
-        stickers: './sticker-stories/'
+        stickers: './sticker-stories/',
+        wordblocks: './word-blocks/'
       };
 
       function loadSavedPaths() {
@@ -606,7 +612,8 @@
           const parsed = JSON.parse(raw);
           return {
             amazeing: typeof parsed.amazeing === 'string' && parsed.amazeing.trim() ? parsed.amazeing.trim() : DEFAULT_PATHS.amazeing,
-            stickers: typeof parsed.stickers === 'string' && parsed.stickers.trim() ? parsed.stickers.trim() : DEFAULT_PATHS.stickers
+            stickers: typeof parsed.stickers === 'string' && parsed.stickers.trim() ? parsed.stickers.trim() : DEFAULT_PATHS.stickers,
+            wordblocks: typeof parsed.wordblocks === 'string' && parsed.wordblocks.trim() ? parsed.wordblocks.trim() : DEFAULT_PATHS.wordblocks
           };
         } catch (_) {
           return { ...DEFAULT_PATHS };
@@ -700,6 +707,44 @@
               </g>
             </svg>
           `
+        },
+        {
+          id: 'wordblocks',
+          getHref: () => currentPaths.wordblocks,
+          chimeFreq: 493.88,
+          accentBg: 'from-[#E5CFAF] to-[#D6B792]',
+          pillBg: 'bg-[#8FAEC4] border-[#6E93AD]',
+          titleHtml: `<span class="px-1.5 py-0.5 rounded-lg bg-[#8FAEC4]/25 border border-[#8FAEC4]/50 text-[#496D87]">Word</span> <span class="ml-1">Blocks</span>`,
+          subtitle: 'Phonics flashcards & wooden letter blocks',
+          illustration: `
+            <svg viewBox="0 0 360 190" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+              <!-- Warm Honey-Oak Tabletop -->
+              <rect width="360" height="190" fill="#D6B792"/>
+              <path d="M0 32 Q120 26 240 34 T360 30" fill="none" stroke="#C39E74" stroke-width="2.5" opacity="0.55"/>
+              <path d="M0 96 Q140 104 260 94 T360 98" fill="none" stroke="#E5CCB0" stroke-width="2.2" opacity="0.5"/>
+              <path d="M0 156 Q110 150 230 158 T360 154" fill="none" stroke="#BC956A" stroke-width="2.5" opacity="0.5"/>
+              <!-- Linen Flash Card -->
+              <rect x="116" y="16" width="128" height="92" rx="18" fill="#FFFDF9" stroke="#EFE5D4" stroke-width="3.5"/>
+              <circle cx="180" cy="60" r="30" fill="#FDF3DC"/>
+              <circle cx="180" cy="60" r="18" fill="#F5D37E" stroke="#E5B958" stroke-width="2.5"/>
+              <circle cx="174" cy="57" r="2.2" fill="#4A3F35"/>
+              <circle cx="186" cy="57" r="2.2" fill="#4A3F35"/>
+              <path d="M175 64 Q180 68 185 64" fill="none" stroke="#4A3F35" stroke-width="2.2" stroke-linecap="round"/>
+              <!-- Tactile Stoneware Letter Tiles: S - U - N -->
+              <g transform="translate(88, 122)">
+                <rect x="0" y="0" width="48" height="50" rx="12" fill="#FAF7F2" stroke="#DED5C7" stroke-width="2.5"/>
+                <text x="24" y="33" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="26" fill="#4A3F35">S</text>
+              </g>
+              <g transform="translate(156, 122)">
+                <rect x="0" y="0" width="48" height="50" rx="12" fill="#F2F7F0" stroke="#7D9881" stroke-width="2.5"/>
+                <text x="24" y="33" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="26" fill="#4A3F35">U</text>
+              </g>
+              <g transform="translate(224, 122)">
+                <rect x="0" y="0" width="48" height="50" rx="12" fill="#FAF7F2" stroke="#DED5C7" stroke-width="2.5"/>
+                <text x="24" y="33" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="26" fill="#4A3F35">N</text>
+              </g>
+            </svg>
+          `
         }
       ];
 
@@ -759,6 +804,7 @@
       const btnCloseParent = document.getElementById('btn-close-parent');
       const inputPathAmazeing = document.getElementById('input-path-amazeing');
       const inputPathStickers = document.getElementById('input-path-stickers');
+      const inputPathWordblocks = document.getElementById('input-path-wordblocks');
       const btnResetPaths = document.getElementById('btn-reset-paths');
       const btnSavePaths = document.getElementById('btn-save-paths');
 
@@ -777,6 +823,7 @@
         audio.ensureContext();
         inputPathAmazeing.value = currentPaths.amazeing;
         inputPathStickers.value = currentPaths.stickers;
+        inputPathWordblocks.value = currentPaths.wordblocks;
         parentModal.classList.remove('hidden');
       });
 
@@ -794,6 +841,7 @@
         currentPaths = { ...DEFAULT_PATHS };
         inputPathAmazeing.value = currentPaths.amazeing;
         inputPathStickers.value = currentPaths.stickers;
+        inputPathWordblocks.value = currentPaths.wordblocks;
         savePaths(currentPaths);
         renderGameCards();
         audio.playChime(392.0);
@@ -802,7 +850,8 @@
       btnSavePaths.addEventListener('click', () => {
         currentPaths = {
           amazeing: inputPathAmazeing.value.trim() || DEFAULT_PATHS.amazeing,
-          stickers: inputPathStickers.value.trim() || DEFAULT_PATHS.stickers
+          stickers: inputPathStickers.value.trim() || DEFAULT_PATHS.stickers,
+          wordblocks: inputPathWordblocks.value.trim() || DEFAULT_PATHS.wordblocks
         };
         savePaths(currentPaths);
         renderGameCards();
