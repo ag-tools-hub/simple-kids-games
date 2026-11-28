@@ -1,0 +1,2879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>aMAZEing</title>
+
+  <!-- Home Screen / Web App Metadata -->
+  <meta name="application-name" content="aMAZEing" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="aMAZEing" />
+  <meta name="theme-color" content="#FAF6F0" />
+
+  <!-- Inline SVG Favicon & Placeholders Upgraded to High-Res PNG on Load for iOS/Android Home Screen -->
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%238FA893'/%3E%3Ccircle cx='60' cy='60' r='44' fill='%23FAF6F0'/%3E%3Cpath d='M36 86 L60 32 L84 86' fill='none' stroke='%23D99B78' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M45 68 H75' fill='none' stroke='%23F4D58D' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='32' r='7' fill='%23E8B949'/%3E%3C/svg%3E" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="app-manifest" rel="manifest" href="" />
+
+  <!-- Warm, rounded storybook typography with clean system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Quicksand:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       LOW-STIMULATION STORYBOOK PALETTE & VIEWPORT LOCK
+       ========================================================================== */
+    :root {
+      --bg-cream: #FAF6F0;
+      --bg-linen: #F2ECE1;
+      --moss: #8FA893;
+      --moss-dark: #6E8B74;
+      --terracotta: #D99B78;
+      --lantern-gold: #F4D58D;
+      --bark: #4A3F35;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      overscroll-behavior: none;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: var(--bg-cream);
+      color: var(--bark);
+      font-family: 'Nunito', 'Quicksand', ui-rounded, system-ui, -apple-system, sans-serif;
+    }
+
+    /* Tactile storybook button feel */
+    .cozy-btn {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .cozy-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .cozy-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Lightweight translucent watercolor HUD bars (avoids heavy mobile blur-over-canvas jank) */
+    .hud-glass {
+      background: rgba(250, 246, 240, 0.92);
+      border: 1.5px solid rgba(255, 253, 249, 0.9);
+      box-shadow: 0 8px 24px -8px rgba(74, 63, 53, 0.18);
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .hud-glass:hover {
+      background: rgba(250, 246, 240, 0.96);
+    }
+
+    /* Safe-area spacing for iPhone notches and bottom home bars */
+    #top-hud {
+      top: max(0.625rem, env(safe-area-inset-top));
+    }
+
+    #bottom-hud {
+      bottom: max(0.75rem, env(safe-area-inset-bottom));
+    }
+
+    /* Full-bleed maze canvas stage frame */
+    #stage-frame {
+      touch-action: none;
+      transition: background-color 0.45s ease;
+    }
+
+    /* Staggered calm entrance animations for top and bottom bars */
+    @keyframes hudSlideDown {
+      0% { opacity: 0; transform: translateY(-14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes hudSlideUp {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    .hud-enter-top {
+      animation: hudSlideDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .hud-enter-bottom {
+      animation: hudSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    }
+
+    /* Gentle micro-animations for active UI elements */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translate(-50%, 0px); }
+      50% { transform: translate(-50%, -4px); }
+    }
+
+    .floating-nudge {
+      animation: gentleFloat 2.6s ease-in-out infinite;
+    }
+
+    @keyframes logoStarBreath {
+      0%, 100% { transform: scale(1); opacity: 0.92; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+
+    .logo-star-pulse {
+      transform-origin: 32px 17px;
+      animation: logoStarBreath 3.2s ease-in-out infinite;
+    }
+
+    @keyframes friendBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    .friend-active-icon {
+      animation: friendBob 2.2s ease-in-out infinite;
+    }
+
+    @keyframes treatPop {
+      0% { transform: scale(0.65); }
+      65% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .treat-pop {
+      animation: treatPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes musicWave {
+      0%, 100% { transform: scaleY(0.45); }
+      50% { transform: scaleY(1); }
+    }
+
+    .music-bar-1 { transform-origin: bottom; animation: musicWave 1.3s ease-in-out infinite; }
+    .music-bar-2 { transform-origin: bottom; animation: musicWave 1.3s ease-in-out 0.25s infinite; }
+    .music-bar-3 { transform-origin: bottom; animation: musicWave 1.3s ease-in-out 0.5s infinite; }
+
+    @keyframes lanternGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 213, 141, 0.6); }
+      50% { box-shadow: 0 0 0 6px rgba(244, 213, 141, 0); }
+    }
+
+    .lantern-active {
+      background-color: #F4D58D !important;
+      border-color: #DFC074 !important;
+      color: #4A3F35 !important;
+      animation: lanternGlow 1.8s ease-in-out infinite;
+    }
+
+    /* Smooth popover card entrance animations */
+    @keyframes popoverDropDown {
+      0% { opacity: 0; transform: translateY(-8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes popoverPopUp {
+      0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .popover-down {
+      animation: popoverDropDown 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .popover-up {
+      animation: popoverPopUp 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Gentle modal fade-in */
+    @keyframes calmFadeIn {
+      0% { opacity: 0; transform: scale(0.95) translateY(6px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .calm-modal-card {
+      animation: calmFadeIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="relative z-10 overflow-hidden">
+
+  <!-- ========================================================================
+       FULL-BLEED WORLD STAGE (Background extends seamlessly behind floating HUD)
+       ======================================================================== -->
+  <main class="fixed inset-0 w-full h-full z-0">
+    <div id="stage-frame" class="relative w-full h-full overflow-hidden bg-[#9CB596]">
+      <canvas id="woodland-canvas" class="block w-full h-full cursor-pointer"></canvas>
+
+      <!-- Gentle Home Speech Nudge -->
+      <div id="cottage-nudge" class="hidden floating-nudge pointer-events-none absolute z-30 bg-[#FAF6F0]/95 backdrop-blur-sm border-2 border-[#D99B78] rounded-2xl px-3.5 py-2 shadow-lg text-center max-w-[245px]">
+        <p id="cottage-nudge-text" class="text-xs sm:text-sm font-extrabold text-[#4A3F35] leading-snug"></p>
+      </div>
+
+      <!-- Subtle First-Time Control Hint (Positioned cleanly below floating top bar) -->
+      <div id="control-hint" class="pointer-events-none absolute top-[68px] sm:top-[76px] left-1/2 -translate-x-1/2 z-20 transition-opacity duration-500">
+        <div class="bg-[#FAF6F0]/85 backdrop-blur-md border border-white/75 px-3.5 py-1 rounded-full shadow-sm flex items-center gap-2 text-[11px] sm:text-xs font-extrabold text-[#5B5046] whitespace-nowrap">
+          <span class="w-2 h-2 rounded-full bg-[#8FA893]"></span>
+          <span class="md:hidden">Slide your finger or tap along the path</span>
+          <span class="hidden md:inline">Slide your finger, tap the path, or use arrow keys</span>
+        </div>
+      </div>
+
+      <!-- Cozy Home Celebration Overlay -->
+      <div id="celebration-overlay" class="hidden absolute inset-0 z-40 bg-[#4A3F35]/35 backdrop-blur-[3px] flex items-center justify-center p-4">
+        <div class="calm-modal-card bg-[#FAF6F0]/95 backdrop-blur-md border-4 border-[#FFFDF9] rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl flex flex-col items-center text-center gap-3.5">
+          <div class="w-20 h-20 rounded-2xl bg-[#F2ECE1] border-2 border-[#E2D6C3] flex items-center justify-center shadow-inner">
+            <svg viewBox="0 0 80 80" class="w-16 h-16">
+              <circle cx="40" cy="42" r="32" fill="#F4D58D" opacity="0.45"/>
+              <path d="M16 42L40 20L64 42Z" fill="#D99B78" stroke="#6E523E" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="23" y="40" width="34" height="24" rx="4" fill="#EDE2D0" stroke="#6E523E" stroke-width="2.5"/>
+              <rect x="35" y="48" width="10" height="16" rx="5" fill="#8C6D56"/>
+              <circle cx="29" cy="48" r="3.5" fill="#F4D58D"/>
+              <circle cx="51" cy="48" r="3.5" fill="#F4D58D"/>
+              <path d="M40 13C38 10 35 10 35 13C35 15.5 40 18 40 18C40 18 45 15.5 45 13C45 10 42 10 40 13Z" fill="#D9836C"/>
+            </svg>
+          </div>
+
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight text-[#4A3F35]">
+              a<span class="text-[#D99B78]">MAZE</span>ing!
+            </h2>
+            <p id="celebration-message" class="text-xs sm:text-sm font-bold text-[#6E6257] mt-1">
+              Every treat is tucked safely in your basket.
+            </p>
+          </div>
+
+          <div id="celebration-treats" class="flex items-center justify-center gap-2 bg-[#F2ECE1] px-4 py-2 rounded-2xl border border-[#E2D6C3]"></div>
+
+          <div class="w-full flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+            <button type="button" id="btn-replay-walk" class="cozy-btn w-full sm:w-auto px-4 py-3 rounded-2xl bg-[#F2ECE1] hover:bg-[#E6DEC8] border border-[#D8CCB8] text-sm font-extrabold text-[#4A3F35]">
+              Play Again
+            </button>
+            <button type="button" id="btn-next-walk" class="cozy-btn w-full sm:w-auto flex-1 flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[#8FA893] hover:bg-[#7D9881] border border-[#6E8B74] text-sm sm:text-base font-extrabold text-[#FFFDF9] shadow-md">
+              <span>New Maze</span>
+              <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       FLOATING TOP BAR: Logo, Maze Picker, Basket, Character & Music Toggle
+       ======================================================================== -->
+  <header id="top-hud" class="hud-glass hud-enter-top fixed top-2.5 sm:top-3.5 inset-x-2 sm:inset-x-4 max-w-6xl mx-auto z-30 rounded-full px-2 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between gap-1 sm:gap-2">
+
+    <!-- Prominent Custom Logo & Interactive Maze Number Selector -->
+    <div class="relative flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+      <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-[#8FA893] to-[#6E8B74] p-0.5 shadow-sm border border-[#FFFDF9] flex items-center justify-center shrink-0">
+        <svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
+          <circle cx="32" cy="32" r="28" fill="#FAF6F0"/>
+          <path d="M14 36 A19 19 0 0 1 48 22" stroke="#A9C2A6" stroke-width="4" stroke-linecap="round"/>
+          <path d="M50 38 A19 19 0 0 1 18 46" stroke="#A9C2A6" stroke-width="4" stroke-linecap="round"/>
+          <path d="M20 48 L32 18 L44 48" stroke="#D99B78" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M25 38 H39" stroke="#E8B949" stroke-width="5.5" stroke-linecap="round"/>
+          <circle class="logo-star-pulse" cx="32" cy="17" r="4.5" fill="#F4D58D" stroke="#D99B78" stroke-width="1.8"/>
+        </svg>
+      </div>
+
+      <div class="leading-none">
+        <h1 class="text-sm sm:text-xl font-black tracking-tight text-[#4A3F35] flex items-center">
+          <span>a</span><span class="mx-0.5 px-1 sm:px-1.5 py-0.5 rounded-md sm:rounded-lg bg-[#F4D58D]/85 border border-[#DFC074]/80 text-[#4A3F35]">MAZE</span><span>ing</span>
+        </h1>
+        <button type="button" id="btn-maze-picker" aria-haspopup="true" aria-expanded="false" title="Choose any maze number" class="cozy-btn mt-0.5 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-white/65 hover:bg-white border border-white/80 text-[10px] sm:text-xs font-extrabold text-[#5B5046]">
+          <span id="walk-subtitle">Maze 1</span>
+          <svg viewBox="0 0 20 20" class="w-3 h-3 text-[#6E6257] shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 8l4 4 4-4"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Maze Number Picker Popover (Jump back to Maze 1, 2, 3, etc. anytime) -->
+      <div id="maze-popover" role="menu" aria-label="Choose a maze" class="hidden popover-down absolute left-0 top-full mt-2.5 w-64 sm:w-72 rounded-3xl bg-[#FAF6F0]/95 backdrop-blur-md border-2 border-[#FFFDF9] p-3 shadow-xl z-50">
+        <div class="flex items-center justify-between px-1 pb-2">
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#8C7F73]">Choose a Maze</p>
+          <div class="flex items-center gap-1">
+            <button type="button" id="btn-maze-prev" aria-label="Previous maze" title="Previous maze" class="cozy-btn w-7 h-7 rounded-full bg-white/80 hover:bg-white border border-[#E2D6C3] flex items-center justify-center text-[#4A3F35]">
+              <svg viewBox="0 0 20 20" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15l-5-5 5-5"/></svg>
+            </button>
+            <button type="button" id="btn-maze-next" aria-label="Next maze" title="Next maze" class="cozy-btn w-7 h-7 rounded-full bg-white/80 hover:bg-white border border-[#E2D6C3] flex items-center justify-center text-[#4A3F35]">
+              <svg viewBox="0 0 20 20" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="maze-grid-list" class="grid grid-cols-5 gap-1.5 max-h-44 overflow-y-auto pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- Center: Uncluttered Floating Treat Basket -->
+    <div aria-label="Foraging basket" class="flex items-center gap-1 sm:gap-2 px-1.5 sm:px-2.5 py-0.5 rounded-full bg-white/60 border border-white/80 min-w-0 shrink">
+      <svg viewBox="0 0 28 28" class="w-5 h-5 shrink-0 hidden md:block" fill="none">
+        <path d="M7 12C7 6.5 21 6.5 21 12" stroke="#8C6D56" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M4 12H24L21.5 22C21.2 23.2 20.1 24 18.8 24H9.2C7.9 24 6.8 23.2 6.5 22L4 12Z" fill="#D99B78" stroke="#8C6D56" stroke-width="1.8"/>
+        <line x1="5.5" y1="16.5" x2="22.5" y2="16.5" stroke="#8C6D56" stroke-width="1.4"/>
+      </svg>
+      <div id="basket-slots" class="flex items-center gap-0.5 sm:gap-1.5"></div>
+    </div>
+
+    <!-- Right: Single Character Selector Button + Calming Music Toggle -->
+    <div class="relative flex items-center gap-1.5 shrink-0">
+      <button type="button" id="btn-friend-picker" aria-haspopup="true" aria-expanded="false" title="Choose your friend" class="cozy-btn flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 h-8 sm:h-9 rounded-full bg-white/70 hover:bg-white border border-white/85 text-xs font-extrabold text-[#4A3F35] shadow-2xs">
+        <span id="active-friend-icon" class="friend-active-icon w-5 h-5 flex items-center justify-center shrink-0"></span>
+        <span id="active-friend-label" class="hidden sm:inline">Pip</span>
+        <svg viewBox="0 0 20 20" class="w-3.5 h-3.5 text-[#6E6257] shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 8l4 4 4-4"/>
+        </svg>
+      </button>
+
+      <!-- Character Picker Popover -->
+      <div id="friend-popover" role="menu" aria-label="Choose a character" class="hidden popover-down absolute right-0 top-full mt-2.5 w-60 sm:w-64 rounded-3xl bg-[#FAF6F0]/95 backdrop-blur-md border-2 border-[#FFFDF9] p-2.5 shadow-xl z-50">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#8C7F73] px-2 pb-1.5">Choose Your Friend</p>
+        <div class="flex flex-col gap-1.5">
+          <button type="button" data-friend="fox" class="friend-btn cozy-btn w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition-all">
+            <span class="flex items-center gap-2.5">
+              <svg viewBox="0 0 28 28" class="w-7 h-7 shrink-0">
+                <polygon points="6,11 5,3 12,8" fill="#D98357"/>
+                <polygon points="22,11 23,3 16,8" fill="#D98357"/>
+                <ellipse cx="14" cy="15" rx="9" ry="8" fill="#D98357"/>
+                <path d="M5 15C7 21 12 23 14 23C16 23 21 21 23 15C19 17 16 16 14 14.5C12 16 9 17 5 15Z" fill="#FAF6F0"/>
+                <circle cx="10.5" cy="13.5" r="1.3" fill="#4A3F35"/>
+                <circle cx="17.5" cy="13.5" r="1.3" fill="#4A3F35"/>
+                <circle cx="14" cy="17.5" r="1.7" fill="#4A3F35"/>
+              </svg>
+              <span>Pip the Fox</span>
+            </span>
+            <span class="friend-check w-2.5 h-2.5 rounded-full bg-[#FFFDF9] opacity-0"></span>
+          </button>
+
+          <button type="button" data-friend="turtle" class="friend-btn cozy-btn w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition-all">
+            <span class="flex items-center gap-2.5">
+              <svg viewBox="0 0 28 28" class="w-7 h-7 shrink-0">
+                <circle cx="7" cy="16" r="4" fill="#9FB697"/>
+                <circle cx="5.8" cy="15" r="1.1" fill="#4A3F35"/>
+                <path d="M8 18C8 10 23 10 23 18Z" fill="#6E8B74"/>
+                <circle cx="13.5" cy="14" r="2.1" fill="#A9C2A6"/>
+                <circle cx="18.5" cy="14" r="2.1" fill="#A9C2A6"/>
+                <rect x="7.5" y="17.5" width="16" height="2.8" rx="1.4" fill="#DFC7A7"/>
+              </svg>
+              <span>Shelly the Turtle</span>
+            </span>
+            <span class="friend-check w-2.5 h-2.5 rounded-full bg-[#FFFDF9] opacity-0"></span>
+          </button>
+
+          <button type="button" data-friend="hedgehog" class="friend-btn cozy-btn w-full flex items-center justify-between px-3 py-2 rounded-2xl text-xs sm:text-sm font-extrabold transition-all">
+            <span class="flex items-center gap-2.5">
+              <svg viewBox="0 0 28 28" class="w-7 h-7 shrink-0">
+                <path d="M9 19C8 10 15 6 21 8C25 10 26 15 24 19Z" fill="#7D5E46"/>
+                <path d="M4 17C4 12 9 10 13 12C15 14 14 19 10 19H5Z" fill="#EEDCC6"/>
+                <circle cx="4.5" cy="17" r="1.5" fill="#4A3F35"/>
+                <circle cx="9" cy="14.5" r="1.2" fill="#4A3F35"/>
+                <circle cx="11" cy="16.8" r="1.7" fill="#E3A898" opacity="0.8"/>
+              </svg>
+              <span>Bramble</span>
+            </span>
+            <span class="friend-check w-2.5 h-2.5 rounded-full bg-[#FFFDF9] opacity-0"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Calming Music & Sound Toggle Button with Animated Wave Bars -->
+      <button type="button" id="btn-sound" aria-label="Toggle music and sound" title="Calming Music & Sound" class="cozy-btn flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/70 hover:bg-white border border-white/85 text-[#6E8B74] shadow-2xs">
+        <svg id="icon-sound-on" viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+          <rect class="music-bar-1" x="4" y="9" width="2.4" height="9" rx="1.2" fill="currentColor" stroke="none"/>
+          <rect class="music-bar-2" x="10.8" y="5" width="2.4" height="13" rx="1.2" fill="currentColor" stroke="none"/>
+          <rect class="music-bar-3" x="17.6" y="8" width="2.4" height="10" rx="1.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <svg id="icon-sound-off" viewBox="0 0 24 24" class="w-4 h-4 hidden text-[#9A9288] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5L6 9H3v6h3l5 4V5z"/>
+          <line x1="21" y1="9" x2="15" y2="15"/>
+          <line x1="15" y1="9" x2="21" y2="15"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       FLOATING BOTTOM BAR: World Setting Picker, Show Path, Restart & New Maze
+       ======================================================================== -->
+  <footer id="bottom-hud" class="hud-glass hud-enter-bottom fixed bottom-3 sm:bottom-4 inset-x-2.5 sm:inset-x-4 max-w-6xl mx-auto z-30 rounded-full px-2.5 py-1.5 sm:px-4 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-2">
+
+    <!-- Left: Single Common Button Opening All 4 Maze Settings -->
+    <div class="relative flex items-center shrink-0">
+      <button type="button" id="btn-theme-picker" aria-haspopup="true" aria-expanded="false" title="Change maze setting" class="cozy-btn flex items-center gap-2 px-3 sm:px-3.5 h-9 sm:h-10 rounded-full bg-white/75 hover:bg-white border border-white/90 text-xs sm:text-sm font-extrabold text-[#4A3F35] shadow-2xs whitespace-nowrap">
+        <span id="active-theme-swatch" class="w-4 h-4 rounded-full border border-white shadow-2xs shrink-0" style="background: linear-gradient(180deg, #9EC4D6 45%, #8FA893 45%);"></span>
+        <span id="active-theme-label">Woodland</span>
+        <svg viewBox="0 0 20 20" class="w-3.5 h-3.5 text-[#6E6257] shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 12l4-4 4 4"/>
+        </svg>
+      </button>
+
+      <!-- Maze Settings Popover -->
+      <div id="theme-popover" role="menu" aria-label="Choose maze setting" class="hidden popover-up absolute left-0 bottom-full mb-2.5 w-64 sm:w-72 rounded-3xl bg-[#FAF6F0]/95 backdrop-blur-md border-2 border-[#FFFDF9] p-3 shadow-xl z-50">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#8C7F73] px-1.5 pb-2">Maze World Setting</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-theme="woodland" class="theme-btn cozy-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-extrabold transition-all">
+            <span class="w-5 h-5 rounded-full border border-white shadow-2xs shrink-0" style="background: linear-gradient(180deg, #9EC4D6 45%, #8FA893 45%);"></span>
+            <span>Woodland</span>
+          </button>
+
+          <button type="button" data-theme="beach" class="theme-btn cozy-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-extrabold transition-all">
+            <span class="w-5 h-5 rounded-full border border-white shadow-2xs shrink-0" style="background: linear-gradient(180deg, #94C6CC 45%, #EFE0C4 45%);"></span>
+            <span>Beach</span>
+          </button>
+
+          <button type="button" data-theme="starry" class="theme-btn cozy-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-extrabold transition-all">
+            <span class="w-5 h-5 rounded-full border border-white shadow-2xs shrink-0" style="background: linear-gradient(180deg, #3D4E68 50%, #F4D58D 50%);"></span>
+            <span>Starry</span>
+          </button>
+
+          <button type="button" data-theme="snowy" class="theme-btn cozy-btn flex items-center gap-2 px-3 py-2.5 rounded-2xl text-xs font-extrabold transition-all">
+            <span class="w-5 h-5 rounded-full border border-white shadow-2xs shrink-0" style="background: linear-gradient(180deg, #A9CFE0 45%, #F2F6F8 45%);"></span>
+            <span>Snowy</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Small Show Path Button, Restart Button & Single "New Maze" Button -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Compact Show Path Lantern Button -->
+      <button type="button" id="btn-show-path" aria-label="Show Path" title="Show Path" class="cozy-btn flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/75 hover:bg-white border border-white/90 text-[#C89328] shadow-2xs shrink-0">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v2"/>
+          <path d="M9 7h6l1 3v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-6l1-3z" fill="currentColor" fill-opacity="0.18"/>
+          <path d="M8 21h8"/>
+          <circle cx="12" cy="13" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+
+      <!-- Restart Maze Button -->
+      <button type="button" id="btn-reset-walk" aria-label="Restart maze" title="Restart this maze" class="cozy-btn flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/75 hover:bg-white border border-white/90 text-[#D99B78] shadow-2xs shrink-0">
+        <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+      </button>
+
+      <!-- Single Button to Choose a Different Maze -->
+      <button type="button" id="btn-new-maze" title="Play a different maze" class="cozy-btn flex items-center gap-1.5 px-3 sm:px-4 h-9 sm:h-10 rounded-full bg-[#8FA893] hover:bg-[#7D9881] border border-[#6E8B74] text-xs sm:text-sm font-extrabold text-[#FFFDF9] shadow-sm whitespace-nowrap shrink-0">
+        <span>New Maze</span>
+        <svg viewBox="0 0 24 24" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       GAME ENGINE: HOME SCREEN ICON GENERATOR, THEMES, AUDIO, MAPS & CANVAS
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         0. GENERATE HIGH-RES PNG HOME SCREEN LOGO & WEB APP MANIFEST
+         ====================================================================== */
+      function setupHomeScreenLogoAndManifest() {
+        try {
+          const iconCanvas = document.createElement('canvas');
+          iconCanvas.width = 512;
+          iconCanvas.height = 512;
+          const ictx = iconCanvas.getContext('2d');
+
+          // Soft sage rounded app tile background
+          const grad = ictx.createLinearGradient(0, 0, 512, 512);
+          grad.addColorStop(0, '#96B09A');
+          grad.addColorStop(1, '#6E8B74');
+          ictx.fillStyle = grad;
+          ictx.fillRect(0, 0, 512, 512);
+
+          // Warm cream inner circle medallion
+          ictx.fillStyle = '#FAF6F0';
+          ictx.beginPath();
+          ictx.arc(256, 236, 174, 0, Math.PI * 2);
+          ictx.fill();
+
+          // Decorative maze ring arcs
+          ictx.strokeStyle = '#A9C2A6';
+          ictx.lineWidth = 18;
+          ictx.lineCap = 'round';
+          ictx.beginPath();
+          ictx.arc(256, 236, 130, Math.PI * 0.9, Math.PI * 1.85);
+          ictx.stroke();
+
+          ictx.beginPath();
+          ictx.arc(256, 236, 130, Math.PI * 0.05, Math.PI * 0.72);
+          ictx.stroke();
+
+          // Winding terracotta path forming "A"
+          ictx.strokeStyle = '#D99B78';
+          ictx.lineWidth = 34;
+          ictx.lineCap = 'round';
+          ictx.lineJoin = 'round';
+          ictx.beginPath();
+          ictx.moveTo(184, 320);
+          ictx.lineTo(256, 150);
+          ictx.lineTo(328, 320);
+          ictx.stroke();
+
+          // Golden crossbar bridge
+          ictx.strokeStyle = '#E8B949';
+          ictx.lineWidth = 28;
+          ictx.beginPath();
+          ictx.moveTo(212, 262);
+          ictx.lineTo(300, 262);
+          ictx.stroke();
+
+          // Bright star at peak
+          ictx.fillStyle = '#F4D58D';
+          ictx.strokeStyle = '#D99B78';
+          ictx.lineWidth = 8;
+          ictx.beginPath();
+          ictx.arc(256, 146, 22, 0, Math.PI * 2);
+          ictx.fill();
+          ictx.stroke();
+
+          // Bold title banner at bottom of icon
+          ictx.fillStyle = '#FFFDF9';
+          ictx.font = '900 54px Nunito, system-ui, sans-serif';
+          ictx.textAlign = 'center';
+          ictx.textBaseline = 'middle';
+          ictx.fillText('aMAZEing', 256, 454);
+
+          const pngDataUrl = iconCanvas.toDataURL('image/png');
+
+          const appleIcon = document.getElementById('apple-touch-icon');
+          if (appleIcon) appleIcon.href = pngDataUrl;
+
+          const manifestObj = {
+            name: 'aMAZEing',
+            short_name: 'aMAZEing',
+            start_url: '.',
+            display: 'standalone',
+            background_color: '#FAF6F0',
+            theme_color: '#8FA893',
+            icons: [
+              {
+                src: pngDataUrl,
+                sizes: '512x512',
+                type: 'image/png',
+                purpose: 'any maskable'
+              }
+            ]
+          };
+
+          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+          const manifestLink = document.getElementById('app-manifest');
+          if (manifestLink) {
+            manifestLink.href = URL.createObjectURL(blob);
+          }
+        } catch (_) {
+          // Graceful fallback to inline SVG favicon
+        }
+      }
+
+      /* ======================================================================
+         1. FOUR CALM STORYBOOK WORLD THEMES
+         ====================================================================== */
+      const WORLD_THEMES = {
+        woodland: {
+          name: 'Woodland',
+          swatch: 'linear-gradient(180deg, #9EC4D6 45%, #8FA893 45%)',
+          groundBg: '#9CB596',
+          groundDot: 'rgba(122, 152, 117, 0.35)',
+          pathBorder: '#D5C3A8',
+          pathFill: '#EFE5D4',
+          waterFill: '#9EC4D6',
+          waterRipple: 'rgba(255, 253, 249, 0.65)',
+          bridgeWood: '#B58963',
+          bridgePlank: '#8A6343',
+          bridgeRail: '#6E523E',
+          obstacleType: 'forest',
+          homeRoof: '#D99B78',
+          homeWall: '#FAF6F0'
+        },
+        beach: {
+          name: 'Beach',
+          swatch: 'linear-gradient(180deg, #94C6CC 45%, #EFE0C4 45%)',
+          groundBg: '#EAD9B9',
+          groundDot: 'rgba(210, 186, 146, 0.42)',
+          pathBorder: '#DEC8A2',
+          pathFill: '#FAF4E8',
+          waterFill: '#94C6CC',
+          waterRipple: 'rgba(244, 252, 252, 0.72)',
+          bridgeWood: '#C9A882',
+          bridgePlank: '#9E7D5A',
+          bridgeRail: '#7B5E42',
+          obstacleType: 'beach',
+          homeRoof: '#8FAEC4',
+          homeWall: '#FFFDF9'
+        },
+        starry: {
+          name: 'Starry',
+          swatch: 'linear-gradient(180deg, #3D4E68 50%, #F4D58D 50%)',
+          groundBg: '#41526B',
+          groundDot: 'rgba(244, 213, 141, 0.22)',
+          pathBorder: '#8D99AE',
+          pathFill: '#E6E1D6',
+          waterFill: '#5C7394',
+          waterRipple: 'rgba(244, 213, 141, 0.45)',
+          bridgeWood: '#9C7E63',
+          bridgePlank: '#6E5641',
+          bridgeRail: '#4A392B',
+          obstacleType: 'starry',
+          homeRoof: '#E2B466',
+          homeWall: '#F7F1E3'
+        },
+        snowy: {
+          name: 'Snowy',
+          swatch: 'linear-gradient(180deg, #A9CFE0 45%, #F2F6F8 45%)',
+          groundBg: '#DCE6EC',
+          groundDot: 'rgba(255, 255, 255, 0.65)',
+          pathBorder: '#C7B8A5',
+          pathFill: '#F5EFE6',
+          waterFill: '#A9CFE0',
+          waterRipple: 'rgba(255, 255, 255, 0.75)',
+          bridgeWood: '#A87D5A',
+          bridgePlank: '#7D5A3E',
+          bridgeRail: '#5E422C',
+          obstacleType: 'snowy',
+          homeRoof: '#C97B6E',
+          homeWall: '#FFFDF9'
+        }
+      };
+
+      const FRIEND_PROFILES = {
+        fox: {
+          name: 'Pip',
+          svg: `<svg viewBox="0 0 28 28" class="w-5 h-5"><polygon points="6,11 5,3 12,8" fill="#D98357"/><polygon points="22,11 23,3 16,8" fill="#D98357"/><ellipse cx="14" cy="15" rx="9" ry="8" fill="#D98357"/><path d="M5 15C7 21 12 23 14 23C16 23 21 21 23 15C19 17 16 16 14 14.5C12 16 9 17 5 15Z" fill="#FAF6F0"/><circle cx="10.5" cy="13.5" r="1.3" fill="#4A3F35"/><circle cx="17.5" cy="13.5" r="1.3" fill="#4A3F35"/><circle cx="14" cy="17.5" r="1.7" fill="#4A3F35"/></svg>`
+        },
+        turtle: {
+          name: 'Shelly',
+          svg: `<svg viewBox="0 0 28 28" class="w-5 h-5"><circle cx="7" cy="16" r="4" fill="#9FB697"/><circle cx="5.8" cy="15" r="1.1" fill="#4A3F35"/><path d="M8 18C8 10 23 10 23 18Z" fill="#6E8B74"/><circle cx="13.5" cy="14" r="2.1" fill="#A9C2A6"/><circle cx="18.5" cy="14" r="2.1" fill="#A9C2A6"/><rect x="7.5" y="17.5" width="16" height="2.8" rx="1.4" fill="#DFC7A7"/></svg>`
+        },
+        hedgehog: {
+          name: 'Bramble',
+          svg: `<svg viewBox="0 0 28 28" class="w-5 h-5"><path d="M9 19C8 10 15 6 21 8C25 10 26 15 24 19Z" fill="#7D5E46"/><path d="M4 17C4 12 9 10 13 12C15 14 14 19 10 19H5Z" fill="#EEDCC6"/><circle cx="4.5" cy="17" r="1.5" fill="#4A3F35"/><circle cx="9" cy="14.5" r="1.2" fill="#4A3F35"/><circle cx="11" cy="16.8" r="1.7" fill="#E3A898" opacity="0.8"/></svg>`
+        }
+      };
+
+      /* ======================================================================
+         2. GENTLE WEB AUDIO SYNTHESIZER + CALMING AMBIENT BACKGROUND MUSIC
+         ====================================================================== */
+      class WoodlandAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.musicStarted = false;
+          this.musicTimer = null;
+          this.melodyStep = 0;
+          this.notes = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+          this.ambientSequence = [
+            261.63, 329.63, 392.00, 329.63,
+            293.66, 349.23, 440.00, 392.00,
+            329.63, 392.00, 523.25, 440.00,
+            392.00, 329.63, 293.66, 261.63
+          ];
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          if (this.ctx && !this.musicStarted) {
+            this.startCalmingMusic();
+          }
+          return this.ctx;
+        }
+
+        startCalmingMusic() {
+          if (this.musicStarted) return;
+          this.musicStarted = true;
+
+          const playNextAmbientNote = () => {
+            if (this.enabled && this.ctx && this.ctx.state === 'running') {
+              const now = this.ctx.currentTime;
+              const freq = this.ambientSequence[this.melodyStep % this.ambientSequence.length];
+
+              // Soft felt music-box pluck
+              const osc = this.ctx.createOscillator();
+              const filter = this.ctx.createBiquadFilter();
+              const gain = this.ctx.createGain();
+
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(900, now);
+
+              gain.gain.setValueAtTime(0.0001, now);
+              gain.gain.linearRampToValueAtTime(0.022, now + 0.14);
+              gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.85);
+
+              osc.connect(filter);
+              filter.connect(gain);
+              gain.connect(this.ctx.destination);
+
+              osc.start(now);
+              osc.stop(now + 1.9);
+
+              // Warm low pad note every 4 steps
+              if (this.melodyStep % 4 === 0) {
+                const padOsc = this.ctx.createOscillator();
+                const padGain = this.ctx.createGain();
+                padOsc.type = 'triangle';
+                padOsc.frequency.setValueAtTime(freq * 0.5, now);
+
+                padGain.gain.setValueAtTime(0.0001, now);
+                padGain.gain.linearRampToValueAtTime(0.015, now + 0.45);
+                padGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4);
+
+                padOsc.connect(filter);
+                filter.connect(padGain);
+                padGain.connect(this.ctx.destination);
+
+                padOsc.start(now);
+                padOsc.stop(now + 3.5);
+              }
+
+              this.melodyStep++;
+            }
+            this.musicTimer = setTimeout(playNextAmbientNote, 1150);
+          };
+
+          playNextAmbientNote();
+        }
+
+        playStep(isBridge = false) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = isBridge ? 'triangle' : 'sine';
+          const base = isBridge ? 235 : 175 + Math.random() * 24;
+          osc.frequency.setValueAtTime(base, now);
+          osc.frequency.exponentialRampToValueAtTime(base * 0.72, now + 0.085);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(isBridge ? 0.048 : 0.036, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        }
+
+        playSoftBump() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(105, now + 0.1);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.032, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        }
+
+        playTreatChime(collectedCount) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const f1 = this.notes[(collectedCount - 1) % this.notes.length];
+          const f2 = this.notes[(collectedCount + 1) % this.notes.length];
+
+          [f1, f2].forEach((freq, idx) => {
+            const start = now + idx * 0.075;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(0.075, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.36);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.38);
+          });
+        }
+
+        playFireflyShimmer() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const shimmer = [392.00, 493.88, 587.33];
+          shimmer.forEach((freq, idx) => {
+            const start = ctx.currentTime + idx * 0.08;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(0.055, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.45);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.48);
+          });
+        }
+
+        playHomeCelebration() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const chord = [261.63, 329.63, 392.00, 523.25, 659.25];
+          chord.forEach((freq, idx) => {
+            const start = ctx.currentTime + idx * 0.1;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(0.068, start + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.15);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 1.2);
+          });
+        }
+      }
+
+      const audio = new WoodlandAudio();
+
+      /* ======================================================================
+         3. FORAGING TREAT DEFINITIONS & 10 VERIFIED UNIFORM-SIZED MAZES (9x11)
+         ====================================================================== */
+      const TREAT_TYPES = [
+        {
+          id: 'strawberry',
+          name: 'Wild Strawberry',
+          svg: `<svg viewBox="0 0 28 28" class="w-5 h-5"><path d="M14 23C9 19 7 14 9 10C11 8 17 8 19 10C21 14 19 19 14 23Z" fill="#D97B76"/><path d="M10 10L14 6L18 10L14 11Z" fill="#7C9A77"/><circle cx="12" cy="14" r="0.9" fill="#FAF6F0"/><circle cx="16" cy="14" r="0.9" fill="#FAF6F0"/><circle cx="14" cy="18" r="0.9" fill="#FAF6F0"/></svg>`
+        },
+        {
+          id: 'acorn',
+          name: 'Sweet Acorn',
+          svg: `<svg viewBox="0 0 28 28" class="w-5 h-5"><ellipse cx="14" cy="16" rx="6.5" ry="7.5" fill="#DFC39D"/><path d="M7 12C7 8 21 8 21 12Z" fill="#8C6D56"/><path d="M14 8V5" stroke="#6E523E" stroke-width="2.2" stroke-linecap="round"/></svg>`
+        },
+        {
+          id: 'mushroom',
+          name: 'Golden Chanterelle',
+          svg: `<svg viewBox="0 0 28 28" class="w-5 h-5"><path d="M12 14H16V23H12Z" fill="#F4ECE0"/><path d="M6 14C6 7 22 7 22 14Z" fill="#E3B36B"/><circle cx="11" cy="11" r="1.2" fill="#FAF6F0"/><circle cx="17" cy="11" r="1.2" fill="#FAF6F0"/></svg>`
+        },
+        {
+          id: 'blueberries',
+          name: 'Meadow Blueberries',
+          svg: `<svg viewBox="0 0 28 28" class="w-5 h-5"><path d="M14 11L10 6M14 11L18 7" stroke="#7C9A77" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="16" r="4.5" fill="#7D98B4"/><circle cx="17" cy="17" r="4.5" fill="#6B87A4"/><circle cx="14" cy="12" r="4" fill="#8EA8C4"/></svg>`
+        },
+        {
+          id: 'clover',
+          name: 'Four-Leaf Clover',
+          svg: `<svg viewBox="0 0 28 28" class="w-5 h-5"><path d="M14 15V24" stroke="#6E8B74" stroke-width="2" stroke-linecap="round"/><circle cx="11" cy="11" r="3.6" fill="#8FA893"/><circle cx="17" cy="11" r="3.6" fill="#8FA893"/><circle cx="11" cy="16" r="3.6" fill="#8FA893"/><circle cx="17" cy="16" r="3.6" fill="#8FA893"/></svg>`
+        }
+      ];
+
+      // Legend:
+      // '#' = Scenery Obstacle (Trees, Rocks, Pinecones, Snow Pines)
+      // 'W' = Gentle Water Stream
+      // 'B' = Wooden Plank Bridge (Walkable!)
+      // '.' = Clean Winding Ribbon Path
+      // 'S' = Start Spot
+      // 'G' = Cozy Home Cottage
+      // Every maze is 9 rows x 11 cols (automatically rotated 11x9 on portrait mobile)
+      const PRESET_WALKS = [
+        {
+          treats: 3,
+          map: [
+            '###########',
+            '#S..#.....#',
+            '###.#.###.#',
+            '#...#...#.#',
+            '#.#####.#.#',
+            '#...W...#.#',
+            '###.B.###.#',
+            '#...W....G#',
+            '###########'
+          ]
+        },
+        {
+          treats: 3,
+          map: [
+            '###########',
+            '#S....#...#',
+            '#.###.#.#.#',
+            '#.#...#.#.#',
+            '#.#.###.#.#',
+            '#...W.....#',
+            '###.B.###.#',
+            '#...W....G#',
+            '###########'
+          ]
+        },
+        {
+          treats: 4,
+          map: [
+            '###########',
+            '#S..#.....#',
+            '#.#.#.###.#',
+            '#.#...#...#',
+            '#.#####.###',
+            '#.....W...#',
+            '#.###.B.#.#',
+            '#...#...#G#',
+            '###########'
+          ]
+        },
+        {
+          treats: 4,
+          map: [
+            '###########',
+            '#S....W...#',
+            '#.###.B.#.#',
+            '#...#.W.#.#',
+            '###.#.###.#',
+            '#...#.....#',
+            '#.#####.#.#',
+            '#.......#G#',
+            '###########'
+          ]
+        },
+        {
+          treats: 4,
+          map: [
+            '###########',
+            '#S..#.....#',
+            '#.#.#.###.#',
+            '#.#...W...#',
+            '#.###.B.###',
+            '#.....W...#',
+            '#.###.###.#',
+            '#...#....G#',
+            '###########'
+          ]
+        },
+        {
+          treats: 4,
+          map: [
+            '###########',
+            '#S....#...#',
+            '#.###.#.#.#',
+            '#.#...#.#.#',
+            '#.#.###.#.#',
+            '#.#...W...#',
+            '#.#.#.B.#.#',
+            '#...#...#G#',
+            '###########'
+          ]
+        },
+        {
+          treats: 5,
+          map: [
+            '###########',
+            '#S..#.....#',
+            '#.#.#.###.#',
+            '#.#.#.#...#',
+            '#.#...#.###',
+            '#.###.W...#',
+            '#...#.B.#.#',
+            '###...#..G#',
+            '###########'
+          ]
+        },
+        {
+          treats: 5,
+          map: [
+            '###########',
+            '#S....#...#',
+            '#.###.#.#.#',
+            '#...#...#.#',
+            '###.#####.#',
+            '#...W.....#',
+            '#.###.B.###',
+            '#.....W..G#',
+            '###########'
+          ]
+        },
+        {
+          treats: 5,
+          map: [
+            '###########',
+            '#S..#.....#',
+            '#.#.#.###.#',
+            '#.#...#...#',
+            '#.###.#.###',
+            '#...#.....#',
+            '###.#.###.#',
+            '#...#....G#',
+            '###########'
+          ]
+        },
+        {
+          treats: 5,
+          map: [
+            '###########',
+            '#S....#...#',
+            '#.###.#.#.#',
+            '#...W...#.#',
+            '###.B.###.#',
+            '#...W.#...#',
+            '#.###.#.#.#',
+            '#.....#..G#',
+            '###########'
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         4. APPLICATION STATE & DOM REFERENCES
+         ====================================================================== */
+      const state = {
+        walkIndex: 0,
+        mazeNumber: 1,
+        maxMazeReached: 1,
+        endlessCache: {},
+        walkTitle: 'Maze 1',
+        theme: 'woodland',
+        friend: 'fox',
+        isTransposed: false,
+        rows: 9,
+        cols: 11,
+        grid: [],
+        decorSeeds: [],
+        startPos: { r: 1, c: 1 },
+        goalPos: { r: 7, c: 9 },
+        treats: [],
+        player: {
+          r: 1,
+          c: 1,
+          fromR: 1,
+          fromC: 1,
+          toR: 1,
+          toC: 1,
+          renderX: 1,
+          renderY: 1,
+          moveProgress: 1,
+          isMoving: false,
+          facing: 1,
+          bumpTimer: 0,
+          bumpDx: 0,
+          bumpDy: 0
+        },
+        fireflyGuide: {
+          active: false,
+          path: [],
+          timer: null
+        },
+        autoPath: [],
+        particles: [],
+        hearts: [],
+        completed: false,
+        hasMovedOnce: false,
+        nudgeTimer: null,
+        terrainDirty: true
+      };
+
+      const stageFrame = document.getElementById('stage-frame');
+      const canvas = document.getElementById('woodland-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      // Offscreen canvas caches static terrain (ground, water, ribbon paths, bridges) for 60fps mobile play
+      const terrainCanvas = document.createElement('canvas');
+      const terrainCtx = terrainCanvas.getContext('2d', { alpha: false });
+      let lastStageW = 0;
+      let lastStageH = 0;
+
+      const walkSubtitle = document.getElementById('walk-subtitle');
+      const btnMazePicker = document.getElementById('btn-maze-picker');
+      const mazePopover = document.getElementById('maze-popover');
+      const mazeGridList = document.getElementById('maze-grid-list');
+      const btnMazePrev = document.getElementById('btn-maze-prev');
+      const btnMazeNext = document.getElementById('btn-maze-next');
+      const basketSlots = document.getElementById('basket-slots');
+      const cottageNudge = document.getElementById('cottage-nudge');
+      const cottageNudgeText = document.getElementById('cottage-nudge-text');
+      const controlHint = document.getElementById('control-hint');
+      const celebrationOverlay = document.getElementById('celebration-overlay');
+      const celebrationMessage = document.getElementById('celebration-message');
+      const celebrationTreats = document.getElementById('celebration-treats');
+
+      const btnSound = document.getElementById('btn-sound');
+      const iconSoundOn = document.getElementById('icon-sound-on');
+      const iconSoundOff = document.getElementById('icon-sound-off');
+      const btnFriendPicker = document.getElementById('btn-friend-picker');
+      const activeFriendIcon = document.getElementById('active-friend-icon');
+      const activeFriendLabel = document.getElementById('active-friend-label');
+      const friendPopover = document.getElementById('friend-popover');
+      const btnThemePicker = document.getElementById('btn-theme-picker');
+      const activeThemeSwatch = document.getElementById('active-theme-swatch');
+      const activeThemeLabel = document.getElementById('active-theme-label');
+      const themePopover = document.getElementById('theme-popover');
+      const btnShowPath = document.getElementById('btn-show-path');
+      const btnResetWalk = document.getElementById('btn-reset-walk');
+      const btnNewMaze = document.getElementById('btn-new-maze');
+      const btnReplayWalk = document.getElementById('btn-replay-walk');
+      const btnNextWalkModal = document.getElementById('btn-next-walk');
+
+      /* ======================================================================
+         5. MAZE LOADING, PORTRAIT ROTATION, BFS SOLVER & ENDLESS GENERATOR
+         ====================================================================== */
+      function buildDecorSeeds(rows, cols) {
+        const seeds = [];
+        for (let r = 0; r < rows; r++) {
+          const row = [];
+          for (let c = 0; c < cols; c++) {
+            row.push(Math.abs(Math.sin(r * 17.13 + c * 31.7 + state.mazeNumber * 7.3)));
+          }
+          seeds.push(row);
+        }
+        return seeds;
+      }
+
+      function syncMazeOrientationToViewport() {
+        const rect = stageFrame.getBoundingClientRect();
+        const shouldBePortrait = rect.height > rect.width * 1.05;
+        if (shouldBePortrait !== state.isTransposed) {
+          transposeCurrentMaze();
+        }
+      }
+
+      function transposeCurrentMaze() {
+        const oldRows = state.rows;
+        const oldCols = state.cols;
+        const newGrid = [];
+        const newSeeds = [];
+
+        for (let c = 0; c < oldCols; c++) {
+          const gRow = [];
+          const sRow = [];
+          for (let r = 0; r < oldRows; r++) {
+            gRow.push(state.grid[r][c]);
+            sRow.push(state.decorSeeds[r][c]);
+          }
+          newGrid.push(gRow);
+          newSeeds.push(sRow);
+        }
+
+        state.isTransposed = !state.isTransposed;
+        state.rows = oldCols;
+        state.cols = oldRows;
+        state.grid = newGrid;
+        state.decorSeeds = newSeeds;
+
+        state.startPos = { r: state.startPos.c, c: state.startPos.r };
+        state.goalPos = { r: state.goalPos.c, c: state.goalPos.r };
+        state.treats.forEach((t) => {
+          const tmp = t.r;
+          t.r = t.c;
+          t.c = tmp;
+        });
+
+        const p = state.player;
+        [p.r, p.c] = [p.c, p.r];
+        [p.fromR, p.fromC] = [p.fromC, p.fromR];
+        [p.toR, p.toC] = [p.toC, p.toR];
+        [p.renderX, p.renderY] = [p.renderY, p.renderX];
+
+        state.autoPath = state.autoPath.map((step) => ({ r: step.c, c: step.r }));
+        state.fireflyGuide.path = state.fireflyGuide.path.map((step) => ({ r: step.c, c: step.r }));
+        state.terrainDirty = true;
+      }
+
+      function isWalkableTile(ch) {
+        return ch === '.' || ch === 'B' || ch === 'S' || ch === 'G';
+      }
+
+      function findShortestPath(sr, sc, gr, gc) {
+        if (sr === gr && sc === gc) return [];
+        const queue = [[sr, sc]];
+        const visited = Array.from({ length: state.rows }, () => Array(state.cols).fill(false));
+        const parent = Array.from({ length: state.rows }, () => Array(state.cols).fill(null));
+        visited[sr][sc] = true;
+
+        const dirs = [
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1]
+        ];
+
+        while (queue.length > 0) {
+          const [r, c] = queue.shift();
+          if (r === gr && c === gc) {
+            const path = [];
+            let cur = [gr, gc];
+            while (cur && !(cur[0] === sr && cur[1] === sc)) {
+              path.unshift({ r: cur[0], c: cur[1] });
+              cur = parent[cur[0]][cur[1]];
+            }
+            return path;
+          }
+
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (
+              nr >= 0 &&
+              nr < state.rows &&
+              nc >= 0 &&
+              nc < state.cols &&
+              !visited[nr][nc] &&
+              isWalkableTile(state.grid[nr][nc])
+            ) {
+              visited[nr][nc] = true;
+              parent[nr][nc] = [r, c];
+              queue.push([nr, nc]);
+            }
+          }
+        }
+        return [];
+      }
+
+      function loadPresetWalk(idx) {
+        const safeIdx = ((idx % PRESET_WALKS.length) + PRESET_WALKS.length) % PRESET_WALKS.length;
+        state.walkIndex = safeIdx;
+        state.isTransposed = false;
+
+        const def = PRESET_WALKS[safeIdx];
+        state.rows = def.map.length;
+        state.cols = def.map[0].length;
+        state.grid = def.map.map((rowStr) => rowStr.split(''));
+        state.decorSeeds = buildDecorSeeds(state.rows, state.cols);
+
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            if (state.grid[r][c] === 'S') state.startPos = { r, c };
+            if (state.grid[r][c] === 'G') state.goalPos = { r, c };
+          }
+        }
+
+        resetPlayerAndTreats(def.treats);
+        state.terrainDirty = true;
+        syncMazeOrientationToViewport();
+      }
+
+      function generateEndlessWalk() {
+        const rows = 9;
+        const cols = 11;
+        const grid = Array.from({ length: rows }, () => Array(cols).fill('#'));
+
+        // Carve clean odd-coordinate maze paths using randomized DFS
+        function carve(r, c) {
+          grid[r][c] = '.';
+          const dirs = [
+            [-2, 0],
+            [2, 0],
+            [0, -2],
+            [0, 2]
+          ].sort(() => Math.random() - 0.5);
+
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr > 0 && nr < rows - 1 && nc > 0 && nc < cols - 1 && grid[nr][nc] === '#') {
+              grid[r + dr / 2][c + dc / 2] = '.';
+              carve(nr, nc);
+            }
+          }
+        }
+
+        carve(1, 1);
+
+        // Add 2 gentle extra loops so there are fun exploring branches
+        for (let i = 0; i < 2; i++) {
+          const rr = 2 + Math.floor(Math.random() * (rows - 4));
+          const cc = 2 + Math.floor(Math.random() * (cols - 4));
+          if (grid[rr][cc] === '#') {
+            const hasHorizontal = grid[rr][cc - 1] === '.' && grid[rr][cc + 1] === '.';
+            const hasVertical = grid[rr - 1][cc] === '.' && grid[rr + 1][cc] === '.';
+            if (hasHorizontal || hasVertical) {
+              grid[rr][cc] = '.';
+            }
+          }
+        }
+
+        // Add a scenic stream with a wooden bridge across a valid straight segment
+        for (let r = 2; r < rows - 2; r++) {
+          for (let c = 2; c < cols - 2; c++) {
+            if (
+              grid[r][c] === '.' &&
+              grid[r - 1][c] === '.' &&
+              grid[r + 1][c] === '.' &&
+              grid[r][c - 1] === '#' &&
+              grid[r][c + 1] === '#'
+            ) {
+              grid[r][c] = 'B';
+              grid[r][c - 1] = 'W';
+              grid[r][c + 1] = 'W';
+              r = rows;
+              break;
+            }
+          }
+        }
+
+        const goalR = rows - 2;
+        const goalC = cols - 2;
+        grid[1][1] = 'S';
+        grid[goalR][goalC] = 'G';
+
+        state.isTransposed = false;
+        state.rows = rows;
+        state.cols = cols;
+        state.grid = grid;
+        state.decorSeeds = buildDecorSeeds(rows, cols);
+        state.startPos = { r: 1, c: 1 };
+        state.goalPos = { r: goalR, c: goalC };
+
+        // Cache generated endless maze so navigating back to its number restores the exact layout
+        state.endlessCache[state.mazeNumber] = {
+          grid: grid.map((row) => [...row]),
+          decorSeeds: state.decorSeeds.map((row) => [...row]),
+          goalPos: { r: goalR, c: goalC }
+        };
+
+        resetPlayerAndTreats(4);
+        state.terrainDirty = true;
+        syncMazeOrientationToViewport();
+      }
+
+      function goToMaze(mazeNum) {
+        const target = Math.max(1, Math.floor(mazeNum));
+        state.mazeNumber = target;
+        state.maxMazeReached = Math.max(state.maxMazeReached, target);
+
+        if (target <= PRESET_WALKS.length) {
+          loadPresetWalk(target - 1);
+        } else if (state.endlessCache[target]) {
+          const cached = state.endlessCache[target];
+          state.isTransposed = false;
+          state.rows = cached.grid.length;
+          state.cols = cached.grid[0].length;
+          state.grid = cached.grid.map((row) => [...row]);
+          state.decorSeeds = cached.decorSeeds.map((row) => [...row]);
+          state.startPos = { r: 1, c: 1 };
+          state.goalPos = { ...cached.goalPos };
+          resetPlayerAndTreats(4);
+          state.terrainDirty = true;
+          syncMazeOrientationToViewport();
+        } else {
+          generateEndlessWalk();
+        }
+      }
+
+      function clearFireflyGuide() {
+        state.fireflyGuide.active = false;
+        state.fireflyGuide.path = [];
+        if (state.fireflyGuide.timer) {
+          clearTimeout(state.fireflyGuide.timer);
+          state.fireflyGuide.timer = null;
+        }
+        if (btnShowPath) {
+          btnShowPath.classList.remove('lantern-active');
+        }
+      }
+
+      function triggerFireflyGuide() {
+        if (state.completed) return;
+
+        const startR = state.player.isMoving ? state.player.toR : state.player.r;
+        const startC = state.player.isMoving ? state.player.toC : state.player.c;
+
+        // Guide toward the nearest uncollected treat, or straight home if all treats are collected
+        let bestPath = [];
+        const uncollected = state.treats.filter((t) => !t.collected);
+        if (uncollected.length > 0) {
+          uncollected.forEach((treat) => {
+            const p = findShortestPath(startR, startC, treat.r, treat.c);
+            if (p.length > 0 && (bestPath.length === 0 || p.length < bestPath.length)) {
+              bestPath = p;
+            }
+          });
+        } else {
+          bestPath = findShortestPath(startR, startC, state.goalPos.r, state.goalPos.c);
+        }
+
+        if (bestPath.length === 0) return;
+
+        clearFireflyGuide();
+        state.fireflyGuide.active = true;
+        state.fireflyGuide.path = bestPath;
+        if (btnShowPath) {
+          btnShowPath.classList.add('lantern-active');
+        }
+        audio.playFireflyShimmer();
+
+        state.fireflyGuide.timer = setTimeout(() => {
+          clearFireflyGuide();
+        }, 3600);
+      }
+
+      function resetPlayerAndTreats(treatTargetCount) {
+        state.completed = false;
+        clearFireflyGuide();
+        state.autoPath = [];
+        state.particles = [];
+        state.hearts = [];
+        celebrationOverlay.classList.add('hidden');
+        hideCottageNudge();
+
+        state.player.r = state.startPos.r;
+        state.player.c = state.startPos.c;
+        state.player.fromR = state.startPos.r;
+        state.player.fromC = state.startPos.c;
+        state.player.toR = state.startPos.r;
+        state.player.toC = state.startPos.c;
+        state.player.renderX = state.startPos.c;
+        state.player.renderY = state.startPos.r;
+        state.player.moveProgress = 1;
+        state.player.isMoving = false;
+        state.player.facing = 1;
+        state.player.bumpTimer = 0;
+
+        // Gather all reachable path tiles to place foraging treats cleanly along branches
+        const candidates = [];
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const ch = state.grid[r][c];
+            if (ch === '.' || ch === 'B') {
+              const distFromStart = Math.abs(r - state.startPos.r) + Math.abs(c - state.startPos.c);
+              if (distFromStart >= 2 && findShortestPath(state.startPos.r, state.startPos.c, r, c).length > 0) {
+                candidates.push({ r, c });
+              }
+            }
+          }
+        }
+
+        // Prioritize dead-ends and turns first so exploring side paths feels rewarding
+        candidates.sort((a, b) => {
+          const degA = countWalkableNeighbors(a.r, a.c);
+          const degB = countWalkableNeighbors(b.r, b.c);
+          if (degA !== degB) return degA - degB;
+          return Math.random() - 0.5;
+        });
+
+        const chosen = [];
+        for (const cand of candidates) {
+          if (chosen.length >= treatTargetCount) break;
+          const tooClose = chosen.some((p) => Math.abs(p.r - cand.r) + Math.abs(p.c - cand.c) < 2);
+          if (!tooClose) chosen.push(cand);
+        }
+        // Fallback if maze is compact
+        for (const cand of candidates) {
+          if (chosen.length >= treatTargetCount) break;
+          if (!chosen.some((p) => p.r === cand.r && p.c === cand.c)) {
+            chosen.push(cand);
+          }
+        }
+
+        state.treats = chosen.map((pos, idx) => {
+          const tDef = TREAT_TYPES[(idx + state.mazeNumber - 1) % TREAT_TYPES.length];
+          return {
+            id: `${tDef.id}-${idx}`,
+            type: tDef,
+            r: pos.r,
+            c: pos.c,
+            collected: false
+          };
+        });
+
+        updateHeaderAndBasketUI();
+      }
+
+      function countWalkableNeighbors(r, c) {
+        let count = 0;
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr;
+          const nc = c + dc;
+          if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && isWalkableTile(state.grid[nr][nc])) {
+            count++;
+          }
+        }
+        return count;
+      }
+
+      /* ======================================================================
+         6. MOVEMENT, TREAT COLLECTION & GENTLE HOME NUDGES
+         ====================================================================== */
+      function tryStepDirection(dr, dc) {
+        if (state.completed) return false;
+        if (state.player.isMoving) return false;
+
+        if (!state.hasMovedOnce) {
+          state.hasMovedOnce = true;
+          if (controlHint) controlHint.style.opacity = '0';
+        }
+
+        if (dc > 0) state.player.facing = 1;
+        if (dc < 0) state.player.facing = -1;
+
+        const nr = state.player.r + dr;
+        const nc = state.player.c + dc;
+
+        if (
+          nr >= 0 &&
+          nr < state.rows &&
+          nc >= 0 &&
+          nc < state.cols &&
+          isWalkableTile(state.grid[nr][nc])
+        ) {
+          state.player.fromR = state.player.r;
+          state.player.fromC = state.player.c;
+          state.player.toR = nr;
+          state.player.toC = nc;
+          state.player.moveProgress = 0;
+          state.player.isMoving = true;
+
+          const isBridge = state.grid[nr][nc] === 'B';
+          audio.playStep(isBridge);
+          return true;
+        } else {
+          // Gentle bounce against scenery without harsh punishment
+          state.autoPath = [];
+          state.player.bumpTimer = 0.22;
+          state.player.bumpDx = dc * 0.18;
+          state.player.bumpDy = dr * 0.18;
+          audio.playSoftBump();
+          return false;
+        }
+      }
+
+      function onArriveAtTile(r, c) {
+        state.player.r = r;
+        state.player.c = c;
+        state.player.renderX = c;
+        state.player.renderY = r;
+        state.player.isMoving = false;
+        state.player.moveProgress = 1;
+
+        // Check for treat on this tile
+        const treatHere = state.treats.find((t) => !t.collected && t.r === r && t.c === c);
+        if (treatHere) {
+          treatHere.collected = true;
+          clearFireflyGuide();
+          const collectedTotal = state.treats.filter((t) => t.collected).length;
+          audio.playTreatChime(collectedTotal);
+          spawnGentleSparkles(c, r, '#F4D58D', 14);
+          updateHeaderAndBasketUI(treatHere.id);
+          hideCottageNudge();
+        }
+
+        // Check if reached the cozy home cottage
+        if (r === state.goalPos.r && c === state.goalPos.c) {
+          const remaining = state.treats.filter((t) => !t.collected).length;
+          if (remaining === 0) {
+            completeCurrentWalk();
+          } else {
+            showCottageNudge(
+              remaining === 1
+                ? '1 treat is still hiding on the path!'
+                : `${remaining} treats are still hiding on the path!`
+            );
+            audio.playSoftBump();
+          }
+        }
+      }
+
+      function completeCurrentWalk() {
+        state.completed = true;
+        state.autoPath = [];
+        clearFireflyGuide();
+        audio.playHomeCelebration();
+        spawnGentleSparkles(state.goalPos.c, state.goalPos.r, '#F4D58D', 24);
+
+        const friendName = FRIEND_PROFILES[state.friend].name;
+        celebrationMessage.textContent = `${friendName} gathered every treat and made it safely home!`;
+
+        celebrationTreats.innerHTML = state.treats
+          .map(
+            (t) =>
+              `<div class="w-9 h-9 rounded-xl bg-[#FAF6F0] border border-[#E2D6C3] flex items-center justify-center shadow-2xs" title="${t.type.name}">${t.type.svg}</div>`
+          )
+          .join('');
+
+        setTimeout(() => {
+          if (state.completed) {
+            celebrationOverlay.classList.remove('hidden');
+          }
+        }, 420);
+      }
+
+      function showCottageNudge(text) {
+        cottageNudgeText.textContent = text;
+        const m = getGridMetrics();
+        const gx = m.offsetX + (state.goalPos.c + 0.5) * m.tileSize;
+        const gy = Math.max(76, m.offsetY + state.goalPos.r * m.tileSize - 14);
+
+        cottageNudge.style.left = `${Math.min(Math.max(130, gx), m.w - 130)}px`;
+        cottageNudge.style.top = `${gy}px`;
+        cottageNudge.classList.remove('hidden');
+
+        if (state.nudgeTimer) clearTimeout(state.nudgeTimer);
+        state.nudgeTimer = setTimeout(hideCottageNudge, 3200);
+      }
+
+      function hideCottageNudge() {
+        cottageNudge.classList.add('hidden');
+        if (state.nudgeTimer) {
+          clearTimeout(state.nudgeTimer);
+          state.nudgeTimer = null;
+        }
+      }
+
+      function spawnGentleSparkles(gridC, gridR, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 0.6 + Math.random() * 1.4;
+          state.particles.push({
+            x: gridC + 0.5,
+            y: gridR + 0.5,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.5,
+            size: 3 + Math.random() * 3.5,
+            alpha: 1,
+            color
+          });
+        }
+      }
+
+      /* ======================================================================
+         7. HEADER, POPOVER PICKERS & BASKET UI UPDATES
+         ====================================================================== */
+      function closeAllPopovers() {
+        mazePopover.classList.add('hidden');
+        btnMazePicker.setAttribute('aria-expanded', 'false');
+        friendPopover.classList.add('hidden');
+        btnFriendPicker.setAttribute('aria-expanded', 'false');
+        themePopover.classList.add('hidden');
+        btnThemePicker.setAttribute('aria-expanded', 'false');
+      }
+
+      function renderMazePickerGrid() {
+        const totalButtons = Math.max(PRESET_WALKS.length, state.maxMazeReached);
+        mazeGridList.innerHTML = '';
+
+        for (let num = 1; num <= totalButtons; num++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = String(num);
+          btn.title = `Go to Maze ${num}`;
+          const isCurrent = num === state.mazeNumber;
+          btn.className = isCurrent
+            ? 'cozy-btn h-9 rounded-xl bg-[#8FA893] text-[#FFFDF9] font-black text-xs sm:text-sm shadow-sm'
+            : 'cozy-btn h-9 rounded-xl bg-white/75 hover:bg-white border border-[#E2D6C3] text-[#4A3F35] font-extrabold text-xs sm:text-sm';
+
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            goToMaze(num);
+            closeAllPopovers();
+            audio.playTreatChime(2);
+          });
+          mazeGridList.appendChild(btn);
+        }
+
+        btnMazePrev.disabled = state.mazeNumber <= 1;
+        btnMazePrev.classList.toggle('opacity-40', state.mazeNumber <= 1);
+      }
+
+      function updateHeaderAndBasketUI(newlyCollectedId = null) {
+        const themeObj = WORLD_THEMES[state.theme];
+        const friendObj = FRIEND_PROFILES[state.friend];
+
+        walkSubtitle.textContent = `Maze ${state.mazeNumber}`;
+        stageFrame.style.backgroundColor = themeObj.groundBg;
+        renderMazePickerGrid();
+
+        // Update Single Character Picker Trigger Button
+        activeFriendIcon.innerHTML = friendObj.svg;
+        activeFriendLabel.textContent = friendObj.name;
+        document.querySelectorAll('.friend-btn').forEach((btn) => {
+          const active = btn.dataset.friend === state.friend;
+          btn.classList.toggle('bg-[#8FA893]', active);
+          btn.classList.toggle('text-[#FFFDF9]', active);
+          btn.classList.toggle('bg-white/60', !active);
+          btn.classList.toggle('text-[#4A3F35]', !active);
+          const check = btn.querySelector('.friend-check');
+          if (check) check.style.opacity = active ? '1' : '0';
+        });
+
+        // Update Single Theme Picker Trigger Button
+        activeThemeSwatch.style.background = themeObj.swatch;
+        activeThemeLabel.textContent = themeObj.name;
+        document.querySelectorAll('.theme-btn').forEach((btn) => {
+          const active = btn.dataset.theme === state.theme;
+          btn.classList.toggle('bg-[#8FA893]', active);
+          btn.classList.toggle('text-[#FFFDF9]', active);
+          btn.classList.toggle('bg-white/65', !active);
+          btn.classList.toggle('text-[#4A3F35]', !active);
+        });
+
+        // Update Foraging Basket Slots
+        basketSlots.innerHTML = '';
+        state.treats.forEach((treat) => {
+          const slot = document.createElement('div');
+          slot.title = treat.type.name;
+          slot.className = treat.collected
+            ? 'w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-[#FAF6F0] border border-[#D99B78] flex items-center justify-center shadow-2xs'
+            : 'w-5 h-5 sm:w-7 sm:h-7 rounded-full bg-white/55 border border-dashed border-[#B9AD9C] flex items-center justify-center opacity-45 grayscale';
+
+          if (treat.id === newlyCollectedId) {
+            slot.classList.add('treat-pop');
+          }
+          slot.innerHTML = treat.type.svg;
+          basketSlots.appendChild(slot);
+        });
+      }
+
+      /* ======================================================================
+         8. RESPONSIVE CANVAS METRICS & CLEAN STORYBOOK RENDERER
+         ====================================================================== */
+      function getGridMetrics() {
+        const rect = stageFrame.getBoundingClientRect();
+        const w = Math.max(100, rect.width);
+        const h = Math.max(100, rect.height);
+
+        const isMobile = w < 640;
+        const topPad = isMobile ? 62 : 74;
+        const bottomPad = isMobile ? 64 : 76;
+        const sidePad = isMobile ? 8 : 24;
+
+        const availW = Math.max(60, w - sidePad * 2);
+        const availH = Math.max(60, h - topPad - bottomPad);
+
+        const tileSize = Math.max(
+          8,
+          Math.floor(Math.min(availW / state.cols, availH / state.rows))
+        );
+
+        const gridW = tileSize * state.cols;
+        const gridH = tileSize * state.rows;
+        const offsetX = Math.floor((w - gridW) / 2);
+        const offsetY = Math.floor(topPad + (availH - gridH) / 2);
+
+        return { w, h, tileSize, gridW, gridH, offsetX, offsetY };
+      }
+
+      function resizeCanvas() {
+        const rect = stageFrame.getBoundingClientRect();
+        const w = Math.max(1, Math.round(rect.width));
+        const h = Math.max(1, Math.round(rect.height));
+
+        // Avoid redundant GPU buffer reallocation if dimensions have not changed
+        if (w === lastStageW && h === lastStageH) {
+          syncMazeOrientationToViewport();
+          return;
+        }
+        lastStageW = w;
+        lastStageH = h;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        terrainCanvas.width = Math.floor(w * dpr);
+        terrainCanvas.height = Math.floor(h * dpr);
+        terrainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        state.terrainDirty = true;
+        syncMazeOrientationToViewport();
+      }
+
+      function screenToGridTile(clientX, clientY, allowCornerSnap = false) {
+        const rect = stageFrame.getBoundingClientRect();
+        const m = getGridMetrics();
+        const lx = clientX - rect.left - m.offsetX;
+        const ly = clientY - rect.top - m.offsetY;
+        const colFloat = lx / m.tileSize;
+        const rowFloat = ly / m.tileSize;
+        const c = Math.floor(colFloat);
+        const r = Math.floor(rowFloat);
+
+        if (r >= 0 && r < state.rows && c >= 0 && c < state.cols) {
+          if (isWalkableTile(state.grid[r][c]) || !allowCornerSnap) {
+            return { r, c };
+          }
+          // Gentle finger-radius snap when sliding around corners on mobile screens
+          let bestTile = null;
+          let bestDist = 0.85;
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (nr >= 0 && nr < state.rows && nc >= 0 && nc < state.cols && isWalkableTile(state.grid[nr][nc])) {
+              const dist = Math.hypot(colFloat - (nc + 0.5), rowFloat - (nr + 0.5));
+              if (dist < bestDist) {
+                bestDist = dist;
+                bestTile = { r: nr, c: nc };
+              }
+            }
+          }
+          if (bestTile) return bestTile;
+          return { r, c };
+        }
+        return null;
+      }
+
+      function drawStaticTerrainCache(m) {
+        const theme = WORLD_THEMES[state.theme];
+        terrainCtx.fillStyle = theme.groundBg;
+        terrainCtx.fillRect(0, 0, m.w, m.h);
+
+        // Soft ambient texture dots across the landscape (cached once per resize/theme)
+        terrainCtx.fillStyle = theme.groundDot;
+        const step = Math.max(30, m.tileSize * 0.9);
+        for (let y = step * 0.5; y < m.h; y += step) {
+          for (let x = step * 0.5; x < m.w; x += step) {
+            const jitterX = Math.sin(x * 0.05 + y * 0.03) * 5;
+            const jitterY = Math.cos(y * 0.05 - x * 0.02) * 5;
+            terrainCtx.beginPath();
+            terrainCtx.arc(x + jitterX, y + jitterY, 2.2, 0, Math.PI * 2);
+            terrainCtx.fill();
+          }
+        }
+
+        // Static Water Ponds & Stream Beds
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const ch = state.grid[r][c];
+            if (ch === 'W' || ch === 'B') {
+              const x = m.offsetX + c * m.tileSize;
+              const y = m.offsetY + r * m.tileSize;
+              const pad = m.tileSize * 0.06;
+
+              terrainCtx.fillStyle = theme.waterFill;
+              terrainCtx.beginPath();
+              terrainCtx.roundRect(
+                x + pad,
+                y + pad,
+                m.tileSize - pad * 2,
+                m.tileSize - pad * 2,
+                m.tileSize * 0.28
+              );
+              terrainCtx.fill();
+            }
+          }
+        }
+
+        // Continuous Clean Ribbon Paths (Outer Border + Inner Ribbon)
+        const outerWidth = m.tileSize * 0.76;
+        const innerWidth = m.tileSize * 0.62;
+
+        terrainCtx.strokeStyle = theme.pathBorder;
+        terrainCtx.fillStyle = theme.pathBorder;
+        terrainCtx.lineWidth = outerWidth;
+        terrainCtx.lineCap = 'round';
+        terrainCtx.lineJoin = 'round';
+        traceAllPathSegmentsOn(terrainCtx, m, outerWidth * 0.5);
+
+        terrainCtx.strokeStyle = theme.pathFill;
+        terrainCtx.fillStyle = theme.pathFill;
+        terrainCtx.lineWidth = innerWidth;
+        traceAllPathSegmentsOn(terrainCtx, m, innerWidth * 0.5);
+
+        // Wooden Plank Bridges
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            if (state.grid[r][c] !== 'B') continue;
+
+            const x = m.offsetX + c * m.tileSize;
+            const y = m.offsetY + r * m.tileSize;
+            const horizontal =
+              (c > 0 && isWalkableTile(state.grid[r][c - 1])) ||
+              (c + 1 < state.cols && isWalkableTile(state.grid[r][c + 1]));
+
+            terrainCtx.save();
+            terrainCtx.translate(x + m.tileSize * 0.5, y + m.tileSize * 0.5);
+            if (!horizontal) terrainCtx.rotate(Math.PI / 2);
+
+            const bw = m.tileSize * 0.86;
+            const bh = m.tileSize * 0.62;
+
+            terrainCtx.fillStyle = theme.bridgeWood;
+            terrainCtx.strokeStyle = theme.bridgeRail;
+            terrainCtx.lineWidth = Math.max(1.8, m.tileSize * 0.045);
+            terrainCtx.beginPath();
+            terrainCtx.roundRect(-bw / 2, -bh / 2, bw, bh, m.tileSize * 0.12);
+            terrainCtx.fill();
+            terrainCtx.stroke();
+
+            terrainCtx.strokeStyle = theme.bridgePlank;
+            terrainCtx.lineWidth = Math.max(1.4, m.tileSize * 0.035);
+            for (let p = -2; p <= 2; p++) {
+              const px = (p * bw) / 6;
+              terrainCtx.beginPath();
+              terrainCtx.moveTo(px, -bh * 0.42);
+              terrainCtx.lineTo(px, bh * 0.42);
+              terrainCtx.stroke();
+            }
+            terrainCtx.restore();
+          }
+        }
+
+        state.terrainDirty = false;
+      }
+
+      function traceAllPathSegmentsOn(targetCtx, m, radius) {
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            if (!isWalkableTile(state.grid[r][c])) continue;
+            const cx = m.offsetX + (c + 0.5) * m.tileSize;
+            const cy = m.offsetY + (r + 0.5) * m.tileSize;
+
+            targetCtx.beginPath();
+            targetCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+            targetCtx.fill();
+
+            if (c + 1 < state.cols && isWalkableTile(state.grid[r][c + 1])) {
+              const nx = m.offsetX + (c + 1.5) * m.tileSize;
+              targetCtx.beginPath();
+              targetCtx.moveTo(cx, cy);
+              targetCtx.lineTo(nx, cy);
+              targetCtx.stroke();
+            }
+
+            if (r + 1 < state.rows && isWalkableTile(state.grid[r + 1][c])) {
+              const ny = m.offsetY + (r + 1.5) * m.tileSize;
+              targetCtx.beginPath();
+              targetCtx.moveTo(cx, cy);
+              targetCtx.lineTo(cx, ny);
+              targetCtx.stroke();
+            }
+          }
+        }
+      }
+
+      function drawAnimatedWaterAndStars(m, nowSec) {
+        const theme = WORLD_THEMES[state.theme];
+
+        // Gentle twinkling background stars in Starry theme
+        if (state.theme === 'starry') {
+          for (let i = 0; i < 20; i++) {
+            const sx = ((i * 197) % Math.max(1, Math.floor(m.w)));
+            const sy = ((i * 131) % Math.max(1, Math.floor(m.h)));
+            const pulse = 0.35 + 0.45 * (0.5 + 0.5 * Math.sin(nowSec * 1.8 + i));
+            ctx.fillStyle = `rgba(244, 213, 141, ${pulse})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Subtle water shimmer ripples on water tiles
+        ctx.strokeStyle = theme.waterRipple;
+        ctx.lineWidth = Math.max(1.5, m.tileSize * 0.045);
+        ctx.lineCap = 'round';
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            if (state.grid[r][c] !== 'W') continue;
+            const x = m.offsetX + c * m.tileSize;
+            const y = m.offsetY + r * m.tileSize;
+            const shift = Math.sin(nowSec * 2 + r + c) * (m.tileSize * 0.06);
+            ctx.beginPath();
+            ctx.moveTo(x + m.tileSize * 0.28 + shift, y + m.tileSize * 0.48);
+            ctx.quadraticCurveTo(
+              x + m.tileSize * 0.5 + shift,
+              y + m.tileSize * 0.4,
+              x + m.tileSize * 0.72 + shift,
+              y + m.tileSize * 0.48
+            );
+            ctx.stroke();
+          }
+        }
+      }
+
+      function drawWaterAreas(m, nowSec) {
+        const theme = WORLD_THEMES[state.theme];
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            const ch = state.grid[r][c];
+            if (ch === 'W' || ch === 'B') {
+              const x = m.offsetX + c * m.tileSize;
+              const y = m.offsetY + r * m.tileSize;
+              const pad = m.tileSize * 0.06;
+
+              ctx.fillStyle = theme.waterFill;
+              ctx.beginPath();
+              ctx.roundRect(
+                x + pad,
+                y + pad,
+                m.tileSize - pad * 2,
+                m.tileSize - pad * 2,
+                m.tileSize * 0.28
+              );
+              ctx.fill();
+
+              if (ch === 'W') {
+                const shift = Math.sin(nowSec * 2 + r + c) * (m.tileSize * 0.06);
+                ctx.strokeStyle = theme.waterRipple;
+                ctx.lineWidth = Math.max(1.5, m.tileSize * 0.045);
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(x + m.tileSize * 0.28 + shift, y + m.tileSize * 0.48);
+                ctx.quadraticCurveTo(
+                  x + m.tileSize * 0.5 + shift,
+                  y + m.tileSize * 0.4,
+                  x + m.tileSize * 0.72 + shift,
+                  y + m.tileSize * 0.48
+                );
+                ctx.stroke();
+              }
+            }
+          }
+        }
+      }
+
+      function drawCleanRibbonPaths(m) {
+        const theme = WORLD_THEMES[state.theme];
+        const outerWidth = m.tileSize * 0.76;
+        const innerWidth = m.tileSize * 0.62;
+
+        // Pass 1: Soft outer path border
+        ctx.strokeStyle = theme.pathBorder;
+        ctx.fillStyle = theme.pathBorder;
+        ctx.lineWidth = outerWidth;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        traceAllPathSegments(m, outerWidth * 0.5);
+
+        // Pass 2: Clean warm inner ribbon
+        ctx.strokeStyle = theme.pathFill;
+        ctx.fillStyle = theme.pathFill;
+        ctx.lineWidth = innerWidth;
+        traceAllPathSegments(m, innerWidth * 0.5);
+      }
+
+      function traceAllPathSegments(m, radius) {
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            if (!isWalkableTile(state.grid[r][c])) continue;
+            const cx = m.offsetX + (c + 0.5) * m.tileSize;
+            const cy = m.offsetY + (r + 0.5) * m.tileSize;
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (c + 1 < state.cols && isWalkableTile(state.grid[r][c + 1])) {
+              const nx = m.offsetX + (c + 1.5) * m.tileSize;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(nx, cy);
+              ctx.stroke();
+            }
+
+            if (r + 1 < state.rows && isWalkableTile(state.grid[r + 1][c])) {
+              const ny = m.offsetY + (r + 1.5) * m.tileSize;
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx, ny);
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      function drawBridges(m) {
+        const theme = WORLD_THEMES[state.theme];
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            if (state.grid[r][c] !== 'B') continue;
+
+            const x = m.offsetX + c * m.tileSize;
+            const y = m.offsetY + r * m.tileSize;
+            const horizontal =
+              (c > 0 && isWalkableTile(state.grid[r][c - 1])) ||
+              (c + 1 < state.cols && isWalkableTile(state.grid[r][c + 1]));
+
+            ctx.save();
+            ctx.translate(x + m.tileSize * 0.5, y + m.tileSize * 0.5);
+            if (!horizontal) ctx.rotate(Math.PI / 2);
+
+            const bw = m.tileSize * 0.86;
+            const bh = m.tileSize * 0.62;
+
+            ctx.fillStyle = theme.bridgeWood;
+            ctx.strokeStyle = theme.bridgeRail;
+            ctx.lineWidth = Math.max(1.8, m.tileSize * 0.045);
+            ctx.beginPath();
+            ctx.roundRect(-bw / 2, -bh / 2, bw, bh, m.tileSize * 0.12);
+            ctx.fill();
+            ctx.stroke();
+
+            // Wooden plank slats
+            ctx.strokeStyle = theme.bridgePlank;
+            ctx.lineWidth = Math.max(1.4, m.tileSize * 0.035);
+            for (let p = -2; p <= 2; p++) {
+              const px = (p * bw) / 6;
+              ctx.beginPath();
+              ctx.moveTo(px, -bh * 0.42);
+              ctx.lineTo(px, bh * 0.42);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+      }
+
+      function drawBrightFireflyGuide(m, nowSec) {
+        if (!state.fireflyGuide.active || state.fireflyGuide.path.length === 0) return;
+
+        const pts = [
+          {
+            x: m.offsetX + (state.player.renderX + 0.5) * m.tileSize,
+            y: m.offsetY + (state.player.renderY + 0.5) * m.tileSize
+          },
+          ...state.fireflyGuide.path.map((step) => ({
+            x: m.offsetX + (step.c + 0.5) * m.tileSize,
+            y: m.offsetY + (step.r + 0.5) * m.tileSize
+          }))
+        ];
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(244, 213, 141, 0.72)';
+        ctx.lineWidth = Math.max(4, m.tileSize * 0.13);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.setLineDash([m.tileSize * 0.22, m.tileSize * 0.2]);
+        ctx.lineDashOffset = -nowSec * m.tileSize * 1.4;
+
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Gliding golden lantern firefly along the guide trail
+        const progress = (nowSec * 0.85) % 1;
+        const segFloat = progress * (pts.length - 1);
+        const segIdx = Math.min(pts.length - 2, Math.floor(segFloat));
+        const segT = segFloat - segIdx;
+        const fx = pts[segIdx].x + (pts[segIdx + 1].x - pts[segIdx].x) * segT;
+        const fy = pts[segIdx].y + (pts[segIdx + 1].y - pts[segIdx].y) * segT;
+
+        const glowR = Math.max(6, m.tileSize * 0.34);
+        const grad = ctx.createRadialGradient(fx, fy, 1, fx, fy, glowR);
+        grad.addColorStop(0, 'rgba(255, 250, 214, 0.95)');
+        grad.addColorStop(0.5, 'rgba(244, 213, 141, 0.55)');
+        grad.addColorStop(1, 'rgba(244, 213, 141, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(fx, fy, glowR, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFDF9';
+        ctx.beginPath();
+        ctx.arc(fx, fy, Math.max(3, m.tileSize * 0.08), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawSceneryObstacles(m, nowSec) {
+        const type = WORLD_THEMES[state.theme].obstacleType;
+
+        for (let r = 0; r < state.rows; r++) {
+          for (let c = 0; c < state.cols; c++) {
+            if (state.grid[r][c] !== '#') continue;
+
+            const cx = m.offsetX + (c + 0.5) * m.tileSize;
+            const cy = m.offsetY + (r + 0.5) * m.tileSize;
+            const seed = state.decorSeeds[r][c];
+            const sway = Math.sin(nowSec * 1.4 + seed * 6) * (m.tileSize * 0.02);
+
+            if (type === 'forest') {
+              if (seed < 0.72) {
+                // Soft storybook pine/oak tree
+                ctx.fillStyle = 'rgba(74, 63, 53, 0.12)';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + m.tileSize * 0.32, m.tileSize * 0.28, m.tileSize * 0.1, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#8C6D56';
+                ctx.beginPath();
+                ctx.roundRect(cx - m.tileSize * 0.07, cy + m.tileSize * 0.08, m.tileSize * 0.14, m.tileSize * 0.24, 3);
+                ctx.fill();
+
+                ctx.fillStyle = seed < 0.36 ? '#6E8B74' : '#7E9D80';
+                ctx.beginPath();
+                ctx.arc(cx + sway, cy - m.tileSize * 0.04, m.tileSize * 0.29, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#9BB597';
+                ctx.beginPath();
+                ctx.arc(cx - m.tileSize * 0.07 + sway, cy - m.tileSize * 0.1, m.tileSize * 0.16, 0, Math.PI * 2);
+                ctx.fill();
+              } else {
+                // Mossy boulder & tiny toadstool
+                ctx.fillStyle = '#A8A298';
+                ctx.beginPath();
+                ctx.arc(cx, cy + m.tileSize * 0.12, m.tileSize * 0.24, Math.PI, 0);
+                ctx.fill();
+                ctx.fillStyle = '#D99B78';
+                ctx.beginPath();
+                ctx.arc(cx + m.tileSize * 0.16, cy + m.tileSize * 0.06, m.tileSize * 0.1, Math.PI, 0);
+                ctx.fill();
+              }
+            } else if (type === 'beach') {
+              if (seed < 0.65) {
+                // Coastal palm / sea grass tuft
+                ctx.strokeStyle = '#7E9D80';
+                ctx.lineWidth = Math.max(2.5, m.tileSize * 0.07);
+                ctx.lineCap = 'round';
+                for (let b = -1; b <= 1; b++) {
+                  ctx.beginPath();
+                  ctx.moveTo(cx, cy + m.tileSize * 0.26);
+                  ctx.quadraticCurveTo(
+                    cx + b * m.tileSize * 0.15 + sway,
+                    cy - m.tileSize * 0.05,
+                    cx + b * m.tileSize * 0.28 + sway,
+                    cy - m.tileSize * 0.22
+                  );
+                  ctx.stroke();
+                }
+              } else {
+                // Pastel seashell
+                ctx.fillStyle = seed < 0.82 ? '#E8B8A2' : '#B5C9D6';
+                ctx.beginPath();
+                ctx.arc(cx, cy + m.tileSize * 0.08, m.tileSize * 0.22, Math.PI, 0);
+                ctx.lineTo(cx, cy + m.tileSize * 0.2);
+                ctx.closePath();
+                ctx.fill();
+              }
+            } else if (type === 'starry') {
+              // Twilight pine silhouette
+              ctx.fillStyle = seed < 0.5 ? '#2D3A4F' : '#35455E';
+              ctx.beginPath();
+              ctx.moveTo(cx + sway, cy - m.tileSize * 0.34);
+              ctx.lineTo(cx + m.tileSize * 0.28, cy + m.tileSize * 0.26);
+              ctx.lineTo(cx - m.tileSize * 0.28, cy + m.tileSize * 0.26);
+              ctx.closePath();
+              ctx.fill();
+            } else {
+              // Snowy frosted pine
+              ctx.fillStyle = '#6E8B74';
+              ctx.beginPath();
+              ctx.moveTo(cx + sway, cy - m.tileSize * 0.34);
+              ctx.lineTo(cx + m.tileSize * 0.28, cy + m.tileSize * 0.26);
+              ctx.lineTo(cx - m.tileSize * 0.28, cy + m.tileSize * 0.26);
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.fillStyle = '#FFFDF9';
+              ctx.beginPath();
+              ctx.moveTo(cx + sway, cy - m.tileSize * 0.34);
+              ctx.lineTo(cx + m.tileSize * 0.14, cy - m.tileSize * 0.06);
+              ctx.lineTo(cx - m.tileSize * 0.14, cy - m.tileSize * 0.06);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      function drawStartAndGoal(m, nowSec) {
+        const theme = WORLD_THEMES[state.theme];
+        const gx = m.offsetX + (state.goalPos.c + 0.5) * m.tileSize;
+        const gy = m.offsetY + (state.goalPos.r + 0.5) * m.tileSize;
+        const allCollected = state.treats.every((t) => t.collected);
+
+        // Warm beacon glow when all treats are collected
+        if (allCollected) {
+          const pulseR = Math.max(10, m.tileSize * (0.52 + 0.06 * Math.sin(nowSec * 3.5)));
+          const grad = ctx.createRadialGradient(gx, gy, 2, gx, gy, pulseR);
+          grad.addColorStop(0, 'rgba(244, 213, 141, 0.72)');
+          grad.addColorStop(1, 'rgba(244, 213, 141, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(gx, gy, pulseR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Cozy Storybook Cottage
+        const hw = m.tileSize * 0.66;
+        const hh = m.tileSize * 0.46;
+
+        ctx.fillStyle = theme.homeWall;
+        ctx.strokeStyle = '#6E523E';
+        ctx.lineWidth = Math.max(1.8, m.tileSize * 0.045);
+        ctx.beginPath();
+        ctx.roundRect(gx - hw / 2, gy - hh * 0.2, hw, hh, m.tileSize * 0.08);
+        ctx.fill();
+        ctx.stroke();
+
+        // Roof
+        ctx.fillStyle = theme.homeRoof;
+        ctx.beginPath();
+        ctx.moveTo(gx - hw * 0.62, gy - hh * 0.15);
+        ctx.lineTo(gx, gy - hh * 0.88);
+        ctx.lineTo(gx + hw * 0.62, gy - hh * 0.15);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Arched Door
+        ctx.fillStyle = '#8C6D56';
+        ctx.beginPath();
+        ctx.roundRect(gx - hw * 0.16, gy + hh * 0.22, hw * 0.32, hh * 0.58, [hw * 0.16, hw * 0.16, 0, 0]);
+        ctx.fill();
+
+        // Warm Glowing Window
+        ctx.fillStyle = allCollected ? '#F4D58D' : '#E8DEC8';
+        ctx.beginPath();
+        ctx.arc(gx - hw * 0.28, gy + hh * 0.25, m.tileSize * 0.065, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      function drawForagingTreats(m, nowSec) {
+        state.treats.forEach((treat, idx) => {
+          if (treat.collected) return;
+          const cx = m.offsetX + (treat.c + 0.5) * m.tileSize;
+          const bob = Math.sin(nowSec * 2.6 + idx * 1.4) * (m.tileSize * 0.045);
+          const cy = m.offsetY + (treat.r + 0.5) * m.tileSize + bob;
+          const r = m.tileSize * 0.22;
+
+          // Soft cream medallion behind treat for crisp readability
+          ctx.fillStyle = 'rgba(255, 253, 249, 0.9)';
+          ctx.strokeStyle = '#DFC074';
+          ctx.lineWidth = Math.max(1.5, m.tileSize * 0.035);
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 1.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          const id = treat.type.id;
+          if (id === 'strawberry') {
+            ctx.fillStyle = '#D97B76';
+            ctx.beginPath();
+            ctx.arc(cx, cy + r * 0.08, r * 0.62, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#6E8B74';
+            ctx.beginPath();
+            ctx.arc(cx, cy - r * 0.42, r * 0.32, 0, Math.PI);
+            ctx.fill();
+          } else if (id === 'acorn') {
+            ctx.fillStyle = '#DFC39D';
+            ctx.beginPath();
+            ctx.arc(cx, cy + r * 0.12, r * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#8C6D56';
+            ctx.beginPath();
+            ctx.arc(cx, cy - r * 0.08, r * 0.58, Math.PI, 0);
+            ctx.fill();
+          } else if (id === 'mushroom') {
+            ctx.fillStyle = '#F4ECE0';
+            ctx.fillRect(cx - r * 0.2, cy, r * 0.4, r * 0.55);
+            ctx.fillStyle = '#E3B36B';
+            ctx.beginPath();
+            ctx.arc(cx, cy + r * 0.05, r * 0.66, Math.PI, 0);
+            ctx.fill();
+          } else if (id === 'blueberries') {
+            ctx.fillStyle = '#7D98B4';
+            ctx.beginPath();
+            ctx.arc(cx - r * 0.24, cy + r * 0.16, r * 0.36, 0, Math.PI * 2);
+            ctx.arc(cx + r * 0.24, cy + r * 0.16, r * 0.36, 0, Math.PI * 2);
+            ctx.arc(cx, cy - r * 0.18, r * 0.34, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#7E9D80';
+            const leafOffset = r * 0.26;
+            const leafR = r * 0.3;
+            ctx.beginPath();
+            ctx.arc(cx - leafOffset, cy - leafOffset, leafR, 0, Math.PI * 2);
+            ctx.arc(cx + leafOffset, cy - leafOffset, leafR, 0, Math.PI * 2);
+            ctx.arc(cx - leafOffset, cy + leafOffset, leafR, 0, Math.PI * 2);
+            ctx.arc(cx + leafOffset, cy + leafOffset, leafR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+      }
+
+      function drawWoodlandFriend(m, nowSec) {
+        const p = state.player;
+        const hopOffset = p.isMoving ? Math.sin(p.moveProgress * Math.PI) * (m.tileSize * 0.18) : 0;
+        const idleBreath = !p.isMoving ? Math.sin(nowSec * 3) * (m.tileSize * 0.025) : 0;
+
+        const bumpScale = p.bumpTimer > 0 ? Math.sin((p.bumpTimer / 0.22) * Math.PI) : 0;
+        const cx = m.offsetX + (p.renderX + 0.5 + p.bumpDx * bumpScale) * m.tileSize;
+        const cy = m.offsetY + (p.renderY + 0.5 + p.bumpDy * bumpScale) * m.tileSize - hopOffset - idleBreath;
+        const r = m.tileSize * 0.33;
+
+        // Soft ground shadow
+        ctx.fillStyle = 'rgba(74, 63, 53, 0.2)';
+        ctx.beginPath();
+        ctx.ellipse(
+          cx,
+          m.offsetY + (p.renderY + 0.5) * m.tileSize + r * 0.72,
+          r * 0.78,
+          r * 0.28,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(p.facing, 1);
+
+        if (state.friend === 'fox') {
+          // Bushy tail
+          ctx.fillStyle = '#D98357';
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.68, r * 0.18, r * 0.48, r * 0.28, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Ears
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.45, -r * 0.35);
+          ctx.lineTo(-r * 0.52, -r * 0.95);
+          ctx.lineTo(-r * 0.08, -r * 0.52);
+          ctx.moveTo(r * 0.45, -r * 0.35);
+          ctx.lineTo(r * 0.52, -r * 0.95);
+          ctx.lineTo(r * 0.08, -r * 0.52);
+          ctx.fill();
+
+          // Head & cheeks
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.78, r * 0.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FAF6F0';
+          ctx.beginPath();
+          ctx.arc(0, r * 0.16, r * 0.52, 0, Math.PI);
+          ctx.fill();
+
+          // Eyes & Nose
+          ctx.fillStyle = '#4A3F35';
+          ctx.beginPath();
+          ctx.arc(-r * 0.25, -r * 0.08, r * 0.09, 0, Math.PI * 2);
+          ctx.arc(r * 0.25, -r * 0.08, r * 0.09, 0, Math.PI * 2);
+          ctx.arc(0, r * 0.22, r * 0.12, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (state.friend === 'turtle') {
+          // Head
+          ctx.fillStyle = '#9FB697';
+          ctx.beginPath();
+          ctx.arc(r * 0.68, r * 0.14, r * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Eye
+          ctx.fillStyle = '#4A3F35';
+          ctx.beginPath();
+          ctx.arc(r * 0.76, r * 0.06, r * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Domed Shell
+          ctx.fillStyle = '#6E8B74';
+          ctx.beginPath();
+          ctx.arc(-r * 0.06, r * 0.28, r * 0.74, Math.PI, 0);
+          ctx.fill();
+
+          // Shell Spots
+          ctx.fillStyle = '#A9C2A6';
+          ctx.beginPath();
+          ctx.arc(-r * 0.26, -r * 0.04, r * 0.18, 0, Math.PI * 2);
+          ctx.arc(r * 0.16, -r * 0.04, r * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Belly Rim
+          ctx.fillStyle = '#DFC7A7';
+          ctx.beginPath();
+          ctx.roundRect(-r * 0.82, r * 0.22, r * 1.52, r * 0.22, r * 0.1);
+          ctx.fill();
+        } else {
+          // Bramble the Hedgehog
+          ctx.fillStyle = '#7D5E46';
+          ctx.beginPath();
+          ctx.arc(-r * 0.12, r * 0.12, r * 0.74, Math.PI * 0.9, Math.PI * 2.1);
+          ctx.fill();
+
+          // Cream Snout
+          ctx.fillStyle = '#EEDCC6';
+          ctx.beginPath();
+          ctx.ellipse(r * 0.36, r * 0.16, r * 0.48, r * 0.36, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Nose, Eye & Rosy Cheek
+          ctx.fillStyle = '#4A3F35';
+          ctx.beginPath();
+          ctx.arc(r * 0.82, r * 0.16, r * 0.11, 0, Math.PI * 2);
+          ctx.arc(r * 0.42, -r * 0.02, r * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = 'rgba(227, 168, 152, 0.85)';
+          ctx.beginPath();
+          ctx.arc(r * 0.24, r * 0.2, r * 0.13, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      function drawParticlesAndHearts(m) {
+        state.particles.forEach((pt) => {
+          const px = m.offsetX + pt.x * m.tileSize;
+          const py = m.offsetY + pt.y * m.tileSize;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.alpha);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(px, py, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawScene(nowSec) {
+        const m = getGridMetrics();
+        if (state.terrainDirty) {
+          drawStaticTerrainCache(m);
+        }
+
+        // Single fast GPU texture blit for the entire terrain, water bed, ribbon path & bridges
+        ctx.drawImage(terrainCanvas, 0, 0, m.w, m.h);
+
+        drawAnimatedWaterAndStars(m, nowSec);
+        drawBrightFireflyGuide(m, nowSec);
+        drawSceneryObstacles(m, nowSec);
+        drawStartAndGoal(m, nowSec);
+        drawForagingTreats(m, nowSec);
+        drawWoodlandFriend(m, nowSec);
+        drawParticlesAndHearts(m);
+      }
+
+      /* ======================================================================
+         9. SIMULATION LOOP, POINTER TRACING, KEYBOARD & UI CONTROLS
+         ====================================================================== */
+      let lastFrameTime = 0;
+      const heldKeys = new Set();
+
+      function updateSimulation(dt) {
+        const p = state.player;
+
+        if (p.bumpTimer > 0) {
+          p.bumpTimer = Math.max(0, p.bumpTimer - dt);
+        }
+
+        if (p.isMoving) {
+          p.moveProgress += dt * 6.5;
+          if (p.moveProgress >= 1) {
+            onArriveAtTile(p.toR, p.toC);
+          } else {
+            const ease = p.moveProgress * (2 - p.moveProgress);
+            p.renderX = p.fromC + (p.toC - p.fromC) * ease;
+            p.renderY = p.fromR + (p.toR - p.fromR) * ease;
+          }
+        }
+
+        // Advance along autoPath (from finger trace or tap-to-walk)
+        if (!p.isMoving && !state.completed && state.autoPath.length > 0) {
+          const nextStep = state.autoPath[0];
+          const dr = nextStep.r - p.r;
+          const dc = nextStep.c - p.c;
+          if (Math.abs(dr) + Math.abs(dc) === 1) {
+            if (tryStepDirection(dr, dc)) {
+              state.autoPath.shift();
+            } else {
+              state.autoPath = [];
+            }
+          } else {
+            state.autoPath = [];
+          }
+        }
+
+        // Handle held arrow / WASD keys
+        if (!p.isMoving && !state.completed && state.autoPath.length === 0 && heldKeys.size > 0) {
+          if (heldKeys.has('ArrowUp') || heldKeys.has('w') || heldKeys.has('W')) tryStepDirection(-1, 0);
+          else if (heldKeys.has('ArrowDown') || heldKeys.has('s') || heldKeys.has('S')) tryStepDirection(1, 0);
+          else if (heldKeys.has('ArrowLeft') || heldKeys.has('a') || heldKeys.has('A')) tryStepDirection(0, -1);
+          else if (heldKeys.has('ArrowRight') || heldKeys.has('d') || heldKeys.has('D')) tryStepDirection(0, 1);
+        }
+
+        // Update gentle celebration sparkles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.alpha -= dt * 1.1;
+          if (pt.alpha <= 0) {
+            state.particles.splice(i, 1);
+          }
+        }
+      }
+
+      function animateLoop(timestamp) {
+        if (!lastFrameTime) lastFrameTime = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+        lastFrameTime = timestamp;
+
+        updateSimulation(dt);
+        drawScene(timestamp / 1000);
+        requestAnimationFrame(animateLoop);
+      }
+
+      // Pointer / Touch Drag & Tap-to-Walk on Canvas
+      let activePointerId = null;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        audio.ensureContext();
+        closeAllPopovers();
+        if (state.completed) return;
+
+        activePointerId = e.pointerId;
+        canvas.setPointerCapture(e.pointerId);
+
+        const tile = screenToGridTile(e.clientX, e.clientY, true);
+        if (!tile) return;
+
+        const startR = state.player.isMoving ? state.player.toR : state.player.r;
+        const startC = state.player.isMoving ? state.player.toC : state.player.c;
+
+        if (isWalkableTile(state.grid[tile.r][tile.c])) {
+          const path = findShortestPath(startR, startC, tile.r, tile.c);
+          if (path.length > 0) {
+            state.autoPath = path;
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerId !== activePointerId || state.completed) return;
+        const tile = screenToGridTile(e.clientX, e.clientY, true);
+        if (!tile || !isWalkableTile(state.grid[tile.r][tile.c])) return;
+
+        // If finger slides back onto an already-queued tile, trim smoothly instead of doubling back
+        const existingIdx = state.autoPath.findIndex((s) => s.r === tile.r && s.c === tile.c);
+        if (existingIdx !== -1) {
+          state.autoPath.length = existingIdx + 1;
+          return;
+        }
+
+        const tail =
+          state.autoPath.length > 0
+            ? state.autoPath[state.autoPath.length - 1]
+            : state.player.isMoving
+            ? { r: state.player.toR, c: state.player.toC }
+            : { r: state.player.r, c: state.player.c };
+
+        if (tail.r === tile.r && tail.c === tile.c) return;
+
+        const stepPath = findShortestPath(tail.r, tail.c, tile.r, tile.c);
+        if (stepPath.length > 0 && stepPath.length <= 10) {
+          state.autoPath.push(...stepPath);
+        }
+      });
+
+      function endPointerGuide(e) {
+        if (e.pointerId === activePointerId) {
+          activePointerId = null;
+        }
+      }
+
+      canvas.addEventListener('pointerup', endPointerGuide);
+      canvas.addEventListener('pointercancel', endPointerGuide);
+
+      // Keyboard Arrow / WASD Support
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) {
+          e.preventDefault();
+        }
+        audio.ensureContext();
+        heldKeys.add(e.key);
+        state.autoPath = [];
+      });
+
+      window.addEventListener('keyup', (e) => {
+        heldKeys.delete(e.key);
+      });
+
+      window.addEventListener('blur', () => {
+        heldKeys.clear();
+      });
+
+      // Maze Number Picker Toggle & Stepper Buttons
+      btnMazePicker.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        const willOpen = mazePopover.classList.contains('hidden');
+        closeAllPopovers();
+        if (willOpen) {
+          renderMazePickerGrid();
+          mazePopover.classList.remove('hidden');
+          btnMazePicker.setAttribute('aria-expanded', 'true');
+          audio.playStep(false);
+        }
+      });
+
+      btnMazePrev.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (state.mazeNumber > 1) {
+          goToMaze(state.mazeNumber - 1);
+          audio.playStep(false);
+        }
+      });
+
+      btnMazeNext.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToMaze(state.mazeNumber + 1);
+        audio.playStep(false);
+      });
+
+      // Single Character Picker Toggle & Option Selection
+      btnFriendPicker.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        const willOpen = friendPopover.classList.contains('hidden');
+        closeAllPopovers();
+        if (willOpen) {
+          friendPopover.classList.remove('hidden');
+          btnFriendPicker.setAttribute('aria-expanded', 'true');
+          audio.playStep(false);
+        }
+      });
+
+      document.querySelectorAll('.friend-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.friend = btn.dataset.friend;
+          updateHeaderAndBasketUI();
+          closeAllPopovers();
+          audio.playTreatChime(2);
+        });
+      });
+
+      // Single World Setting Picker Toggle & Option Selection
+      btnThemePicker.addEventListener('click', (e) => {
+        e.stopPropagation();
+        audio.ensureContext();
+        const willOpen = themePopover.classList.contains('hidden');
+        closeAllPopovers();
+        if (willOpen) {
+          themePopover.classList.remove('hidden');
+          btnThemePicker.setAttribute('aria-expanded', 'true');
+          audio.playStep(false);
+        }
+      });
+
+      document.querySelectorAll('.theme-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.theme = btn.dataset.theme;
+          state.terrainDirty = true;
+          updateHeaderAndBasketUI();
+          closeAllPopovers();
+          audio.playTreatChime(1);
+        });
+      });
+
+      // Close popovers when tapping anywhere outside
+      window.addEventListener('pointerdown', (e) => {
+        if (
+          !mazePopover.contains(e.target) &&
+          !btnMazePicker.contains(e.target) &&
+          !friendPopover.contains(e.target) &&
+          !btnFriendPicker.contains(e.target) &&
+          !themePopover.contains(e.target) &&
+          !btnThemePicker.contains(e.target)
+        ) {
+          closeAllPopovers();
+        }
+      });
+
+      // Small Show Path Button
+      btnShowPath.addEventListener('click', () => {
+        audio.ensureContext();
+        closeAllPopovers();
+        triggerFireflyGuide();
+      });
+
+      // Sound & Calming Background Music Toggle
+      btnSound.addEventListener('click', () => {
+        audio.enabled = !audio.enabled;
+        iconSoundOn.classList.toggle('hidden', !audio.enabled);
+        iconSoundOff.classList.toggle('hidden', audio.enabled);
+        if (audio.enabled) {
+          audio.ensureContext();
+          audio.playTreatChime(3);
+        }
+      });
+
+      // Restart Current Maze Button
+      function restartCurrentWalk() {
+        closeAllPopovers();
+        goToMaze(state.mazeNumber);
+        audio.playStep(false);
+      }
+
+      btnResetWalk.addEventListener('click', restartCurrentWalk);
+      btnReplayWalk.addEventListener('click', restartCurrentWalk);
+
+      // Single "New Maze" Button
+      function advanceToNewMaze() {
+        audio.ensureContext();
+        closeAllPopovers();
+        goToMaze(state.mazeNumber + 1);
+        audio.playTreatChime(3);
+      }
+
+      btnNewMaze.addEventListener('click', advanceToNewMaze);
+      btnNextWalkModal.addEventListener('click', advanceToNewMaze);
+
+      // Responsive Resize Handling
+      window.addEventListener('resize', resizeCanvas);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => resizeCanvas());
+        ro.observe(stageFrame);
+      }
+
+      /* ======================================================================
+         10. INITIALIZE GAME ON WINDOW LOAD
+         ====================================================================== */
+      window.onload = function () {
+        setupHomeScreenLogoAndManifest();
+        resizeCanvas();
+        goToMaze(1);
+        requestAnimationFrame(animateLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
