@@ -6,14 +6,14 @@
   <title>Quiet Play Shelf</title>
 
   <!-- Home Screen / Standalone Web App Metadata -->
-  <meta name="application-name" content="Quiet Play" />
+  <meta name="application-name" content="Quiet Play Shelf" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Quiet Play" />
+  <meta name="apple-mobile-web-app-title" content="Quiet Play Shelf" />
   <meta name="theme-color" content="#FAF6F0" />
 
   <!-- Inline SVG Favicon & Placeholders Upgraded to High-Res PNG on Load -->
-  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%238FA893'/%3E%3Ccircle cx='60' cy='60' r='44' fill='%23FAF6F0'/%3E%3Cpath d='M60 28 L67 49 L89 56 L67 63 L60 84 L53 63 L31 56 L53 49 Z' fill='%23F4D58D' stroke='%23D99B78' stroke-width='4' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link id="app-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='28' fill='%238FA893'/%3E%3Ccircle cx='60' cy='60' r='44' fill='%23FAF6F0'/%3E%3Cpath d='M50 28 A18 18 0 1 0 65 56 A14 14 0 1 1 50 28 Z' fill='%23E8B949'/%3E%3Cpath d='M72 26 L75.5 35.5 L85 39 L75.5 42.5 L72 52 L68.5 42.5 L59 39 L68.5 35.5 Z' fill='%23D99B78'/%3E%3Cpath d='M30 78 Q60 85 90 78' stroke='%239C785B' stroke-width='7' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
   <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
   <link id="app-manifest" rel="manifest" href="" />
 
@@ -128,40 +128,136 @@
     .gentle-bob {
       animation: gentleSway 3.6s ease-in-out infinite;
     }
+
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+      50% { transform: scale(1.16) rotate(10deg); opacity: 1; }
+    }
+
+    @keyframes emblemHalo {
+      0%, 100% { box-shadow: 0 8px 20px -6px rgba(143, 168, 147, 0.4), 0 0 0 0 rgba(244, 213, 141, 0.4); }
+      50% { box-shadow: 0 12px 26px -6px rgba(217, 155, 120, 0.42), 0 0 0 6px rgba(244, 213, 141, 0); }
+    }
+
+    @keyframes cloudGlideSlow {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(18px); }
+    }
+
+    @keyframes cloudGlideReverse {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(-16px); }
+    }
+
+    @keyframes leafWaveLeft {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-4deg); }
+    }
+
+    @keyframes leafWaveRight {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(4deg); }
+    }
+
+    .logo-emblem-glow {
+      animation: emblemHalo 4.8s ease-in-out infinite;
+    }
+
+    .logo-star-twinkle {
+      transform-origin: 38px 20px;
+      animation: starTwinkle 3.6s ease-in-out infinite;
+    }
+
+    .cloud-drift-1 {
+      animation: cloudGlideSlow 11s ease-in-out infinite;
+    }
+
+    .cloud-drift-2 {
+      animation: cloudGlideReverse 13s ease-in-out infinite;
+    }
+
+    .botanical-sway-left {
+      transform-origin: bottom center;
+      animation: leafWaveLeft 5.5s ease-in-out infinite;
+    }
+
+    .botanical-sway-right {
+      transform-origin: bottom center;
+      animation: leafWaveRight 6.2s ease-in-out infinite;
+    }
   </style>
 </head>
-<body class="relative z-10 flex flex-col justify-between page-shell">
+<body class="relative z-10 flex flex-col justify-between page-shell overflow-x-hidden">
+
+  <!-- Calmly Magical Ambient Background Layer (Pastel Aurora, Dandelion Seeds, Bubbles & Clouds) -->
+  <div aria-hidden="true" class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <!-- Drifting Soft Storybook Clouds in Upper Sky -->
+    <svg viewBox="0 0 1440 260" preserveAspectRatio="xMidYMin slice" class="absolute top-0 inset-x-0 w-full h-48 sm:h-60 opacity-75">
+      <g class="cloud-drift-1" fill="#FFFDF9">
+        <path d="M145 108c-22 0-38-13-38-30 0-15 11-27 26-30 6-18 24-30 45-30 24 0 44 17 48 40 16 3 28 15 28 30 0 17-16 30-37 30H145z"/>
+      </g>
+      <g class="cloud-drift-2" fill="#FFFDF9" opacity="0.85">
+        <path d="M1130 92c-19 0-33-11-33-26 0-13 10-23 23-26 5-15 21-26 39-26 21 0 38 15 41 34 14 2 24 13 24 26 0 15-14 26-32 26h-62z"/>
+      </g>
+    </svg>
+
+    <!-- Soft Pastel Meadow Horizon Silhouettes -->
+    <svg viewBox="0 0 1440 320" preserveAspectRatio="none" class="absolute bottom-0 inset-x-0 w-full h-44 sm:h-56 opacity-60">
+      <path d="M0,190 Q360,115 720,185 T1440,160 L1440,320 L0,320 Z" fill="#EAE2D2"/>
+      <path d="M0,235 Q420,175 860,230 T1440,210 L1440,320 L0,320 Z" fill="#E2D8C5"/>
+    </svg>
+
+    <!-- Pastel Aurora Ribbons, Dandelion Wish-Seeds, Dew Bubbles & Twinkling Stars -->
+    <canvas id="magic-ambient-canvas" class="absolute inset-0 w-full h-full"></canvas>
+  </div>
 
   <!-- ========================================================================
-       HEADER: Cozy Bookshelf Brand Emblem, Sound Toggle & Discreet Parent Gear
+       HEADER: Refined Quiet Play Shelf Logo, Sound Toggle & Parent Gear
        ======================================================================== -->
-  <header class="w-full max-w-4xl mx-auto flex items-center justify-between gap-3 py-1 sm:py-2 animate-shelf-in">
-    <div class="flex items-center gap-3">
-      <!-- Custom Storybook Star & Leaf Emblem -->
-      <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-[#8FA893] to-[#6E8B74] p-0.5 shadow-sm border-2 border-[#FFFDF9] flex items-center justify-center shrink-0">
+  <header class="relative z-10 w-full max-w-4xl mx-auto flex items-center justify-between gap-2 sm:gap-3 py-1.5 sm:py-2.5 animate-shelf-in">
+    <!-- Unified Storybook Logo (No Boxy Word Highlights) -->
+    <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+      <div class="logo-emblem-glow w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#F4D58D] via-[#E5B88A] to-[#8FA893] p-[3px] border-2 border-[#FFFDF9] flex items-center justify-center shrink-0">
         <svg viewBox="0 0 64 64" class="w-full h-full" fill="none">
           <circle cx="32" cy="32" r="28" fill="#FAF6F0"/>
-          <!-- Open Storybook Pages -->
-          <path d="M16 42 Q24 38 32 42 Q40 38 48 42 L48 26 Q40 22 32 26 Q24 22 16 26 Z" fill="#F2ECE1" stroke="#8C6D56" stroke-width="2.4" stroke-linejoin="round"/>
-          <line x1="32" y1="26" x2="32" y2="42" stroke="#8C6D56" stroke-width="2.2"/>
-          <!-- Warm Guiding Star Above Book -->
-          <path d="M32 11 L34.6 17.4 L41.4 19.6 L34.6 21.8 L32 28.2 L29.4 21.8 L22.6 19.6 L29.4 17.4 Z" fill="#F4D58D" stroke="#D99B78" stroke-width="1.6" stroke-linejoin="round"/>
+          <!-- Soft Warm Sky Arc -->
+          <path d="M12 36 A21 21 0 0 1 52 36" fill="#F2ECE1" opacity="0.75"/>
+          <!-- Dreamy Crescent Moon -->
+          <path d="M27 14 A11 11 0 1 0 36 31 A8.5 8.5 0 1 1 27 14 Z" fill="#E8B949"/>
+          <!-- Twinkling Four-Point Star -->
+          <path class="logo-star-twinkle" d="M38 12 L40.2 17.8 L46 20 L40.2 22.2 L38 28 L35.8 22.2 L30 20 L35.8 17.8 Z" fill="#D99B78"/>
+          <!-- Curved Storybook Wooden Shelf & Little Treasures -->
+          <path d="M14 42 Q32 46 50 42" stroke="#9C785B" stroke-width="4" stroke-linecap="round"/>
+          <rect x="19" y="32" width="5.5" height="9.5" rx="2" fill="#8FA893"/>
+          <rect x="26" y="34" width="5" height="8" rx="1.8" fill="#8FAEC4"/>
+          <circle cx="40" cy="37" r="4.2" fill="#D99B78"/>
         </svg>
       </div>
 
-      <div>
-        <h1 class="text-xl sm:text-2xl font-black tracking-tight text-[#4A3F35] leading-tight">
-          Quiet Play Shelf
+      <div class="min-w-0 flex flex-col">
+        <h1 class="text-xl sm:text-2xl md:text-[28px] font-black tracking-tight leading-none flex items-baseline gap-1.5 sm:gap-2">
+          <span class="text-[#56765B]">Quiet</span>
+          <span class="text-[#4A3F35]">Play</span>
+          <span class="text-[#C07A54]">Shelf</span>
         </h1>
-        <p class="text-xs sm:text-sm font-bold text-[#7A6F64]">
-          Pick a storybook game to play
-        </p>
+        <!-- Delicate Curved Watercolor Ribbon Flourish -->
+        <svg viewBox="0 0 190 12" class="w-36 sm:w-44 h-2.5 mt-1 overflow-visible" fill="none">
+          <path d="M2 7 Q52 2 96 6 T186 4" stroke="url(#shelfLogoRibbon)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="187" cy="4" r="2.2" fill="#E8B949"/>
+          <defs>
+            <linearGradient id="shelfLogoRibbon" x1="0" y1="0" x2="190" y2="0" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8FA893"/>
+              <stop offset="52%" stop-color="#F4D58D"/>
+              <stop offset="100%" stop-color="#D99B78"/>
+            </linearGradient>
+          </defs>
+        </svg>
       </div>
     </div>
 
     <!-- Right Utility Pills: Sound Chime Toggle + Discreet Parent Folder Setup -->
-    <div class="flex items-center gap-2">
-      <button type="button" id="btn-sound" aria-label="Toggle chime sound" title="Chime Sound On or Off" class="cozy-btn w-10 h-10 rounded-full bg-[#F2ECE1] hover:bg-white border border-[#E2D6C3] flex items-center justify-center text-[#6E8B74] shadow-2xs">
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button type="button" id="btn-sound" aria-label="Toggle chimes" title="Sound Chimes On or Off" class="cozy-btn flex items-center justify-center w-10 h-10 rounded-full bg-[#F2ECE1] hover:bg-white border border-[#E2D6C3] text-[#6E8B74] shadow-2xs">
         <svg id="icon-sound-on" viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M11 5L6 9H3v6h3l5 4V5z" fill="currentColor" fill-opacity="0.16"/>
           <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
@@ -174,39 +270,14 @@
         </svg>
       </button>
 
-      <!-- Discreet Parent Setup Button -->
-      <button type="button" id="btn-parent-setup" aria-label="Parent folder settings" title="Parent Folder Setup" class="cozy-btn w-10 h-10 rounded-full bg-[#F2ECE1]/80 hover:bg-white border border-[#E2D6C3] flex items-center justify-center text-[#8C7F73] shadow-2xs">
-        <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <button type="button" id="btn-parent-setup" aria-label="Parent folder settings" title="Configure GitHub Subfolder Paths" class="cozy-btn flex items-center justify-center w-10 h-10 rounded-full bg-[#F2ECE1] hover:bg-white border border-[#E2D6C3] text-[#7A6F64] shadow-2xs">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.15H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
       </button>
     </div>
   </header>
-
-  <!-- ========================================================================
-       MAIN GAME SHELF GRID: Large Illustrated Cards for Independent Play
-       ======================================================================== -->
-  <main class="flex-1 w-full max-w-4xl mx-auto flex flex-col justify-center py-3 sm:py-5">
-    <div id="games-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-      <!-- Populated dynamically from GAMES configuration -->
-    </div>
-
-    <!-- Calm Future-Games Shelf Note -->
-    <div class="mt-5 sm:mt-7 flex justify-center animate-shelf-in" style="animation-delay: 0.18s;">
-      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F2ECE1]/85 border border-[#E2D6C3] text-xs font-bold text-[#7A6F64]">
-        <span class="w-2 h-2 rounded-full bg-[#8FA893]"></span>
-        <span>No timers • No ads • Gentle sound &amp; pacing</span>
-      </div>
-    </div>
-  </main>
-
-  <!-- ========================================================================
-       SUBTLE WOODEN BOOKSHELF LEDGE FOOTER
-       ======================================================================== -->
-  <footer class="w-full max-w-4xl mx-auto pt-1">
-    <div class="h-3 w-full rounded-full bg-gradient-to-r from-[#DFC7A7] via-[#D4B894] to-[#DFC7A7] border border-[#C7A983]/60 shadow-inner"></div>
-  </footer>
 
   <!-- ========================================================================
        PARENT FOLDER SETUP MODAL (Configure GitHub Subfolder URLs Without Alerts)
@@ -215,8 +286,8 @@
     <div class="bg-[#FAF6F0] border-4 border-[#FFFDF9] rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl flex flex-col gap-4">
       <div class="flex items-center justify-between">
         <div>
-          <h2 class="text-lg sm:text-xl font-black text-[#4A3F35]">Parent Folder Setup</h2>
-          <p class="text-xs font-bold text-[#7A6F64] mt-0.5">Match these links to the subfolders in your GitHub repo</p>
+          <h2 class="text-lg font-black text-[#4A3F35]">GitHub Subfolder Setup</h2>
+          <p class="text-xs font-bold text-[#7A6F64]">Match each card to its folder path in your repository</p>
         </div>
         <button type="button" id="btn-close-parent" aria-label="Close setup" class="cozy-btn w-9 h-9 rounded-full bg-[#F2ECE1] hover:bg-[#E6DEC8] flex items-center justify-center text-[#4A3F35] font-extrabold">
           ✕
@@ -252,176 +323,154 @@
   </div>
 
   <!-- ========================================================================
-       SHELF CONFIGURATION, ARTWORK ILLUSTRATIONS, AUDIO & HOME-SCREEN ICON
+       MAIN GAME SHELF GRID: Large Illustrated Cards for Independent Play
+       ======================================================================== -->
+  <main class="relative z-10 flex-1 w-full max-w-4xl mx-auto flex flex-col justify-center py-3 sm:py-5">
+    <div id="games-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+      <!-- Populated dynamically from GAMES configuration -->
+    </div>
+
+    <!-- Calm Assurance Pill -->
+    <div class="mt-5 sm:mt-7 flex justify-center animate-shelf-in" style="animation-delay: 0.18s;">
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#F2ECE1]/90 border border-[#E2D6C3] text-xs font-bold text-[#7A6F64] shadow-2xs">
+        <span class="w-2 h-2 rounded-full bg-[#8FA893]"></span>
+        <span>No timers • No ads • Gentle sound &amp; pacing</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       SUBTLE WOODEN BOOKSHELF LEDGE FOOTER WITH GENTLE SWAYING FERNS
+       ======================================================================== -->
+  <footer class="relative z-10 w-full max-w-4xl mx-auto pt-2">
+    <!-- Left & Right Swaying Botanical Sprouts -->
+    <svg viewBox="0 0 40 36" class="botanical-sway-left w-7 h-7 sm:w-8 sm:h-8 absolute -top-4 left-4 text-[#8FA893] pointer-events-none" fill="none">
+      <path d="M20 34 Q18 18 12 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="13" cy="18" rx="6" ry="3.2" transform="rotate(-28 13 18)" fill="currentColor" fill-opacity="0.75"/>
+      <ellipse cx="24" cy="14" rx="6" ry="3.2" transform="rotate(25 24 14)" fill="#6E8B74" fill-opacity="0.75"/>
+    </svg>
+    <svg viewBox="0 0 40 36" class="botanical-sway-right w-7 h-7 sm:w-8 sm:h-8 absolute -top-4 right-4 text-[#8FA893] pointer-events-none" fill="none">
+      <path d="M20 34 Q22 18 28 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="27" cy="18" rx="6" ry="3.2" transform="rotate(28 27 18)" fill="currentColor" fill-opacity="0.75"/>
+      <ellipse cx="16" cy="14" rx="6" ry="3.2" transform="rotate(-25 16 14)" fill="#6E8B74" fill-opacity="0.75"/>
+    </svg>
+    <div class="h-3.5 w-full rounded-full bg-gradient-to-r from-[#DFC7A7] via-[#D4B894] to-[#DFC7A7] border border-[#C7A983]/70 shadow-inner"></div>
+  </footer>
+
+  <!-- ========================================================================
+       SHELF SCRIPT: HOME SCREEN ICON, GENTLE MARIMBA CHIMES & FOLDER SETTINGS
        ======================================================================== -->
   <script>
     (function () {
       'use strict';
 
       /* ======================================================================
-         1. DEFAULT GAMES LIST (Edit paths here or in the Parent Gear modal)
+         1. GAME SHELF CONFIGURATION (Add future games here)
          ====================================================================== */
+      const STORAGE_KEY = 'quiet_play_shelf_paths_v1';
+
       const DEFAULT_GAMES = [
         {
           id: 'amazeing',
           title: 'aMAZEing',
-          badgeHtml: 'a<span class="mx-0.5 px-1.5 py-0.5 rounded-lg bg-[#F4D58D] border border-[#DFC074] text-[#4A3F35]">MAZE</span>ing',
-          subtitle: 'Guide woodland friends along winding paths & collect treats',
+          badgeHtml: `<span>a</span><span class="mx-0.5 px-1.5 py-0.5 rounded-lg bg-[#F4D58D]/85 border border-[#DFC074] text-[#4A3F35]">MAZE</span><span>ing</span>`,
+          subtitle: 'Follow winding paths, gather berries & walk home',
+          tags: ['4 Worlds', '3 Friends', 'Calm Music'],
           defaultHref: './amazeing/',
-          accentBg: '#9CB596',
+          accentBg: '#DCEAD7',
           pillBg: '#8FA893',
           pillBorder: '#6E8B74',
-          tags: ['Paths & Treats', '4 Worlds', 'Calm Music'],
-          illustrationSvg: `
-            <svg viewBox="0 0 360 190" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="card-maze-bg" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#B9D0B2"/>
-                  <stop offset="100%" stop-color="#96B290"/>
-                </linearGradient>
-              </defs>
-              <rect width="360" height="190" fill="url(#card-maze-bg)"/>
-              <!-- Soft Ambient Meadow Dots -->
-              <g fill="#FAF6F0" opacity="0.28">
-                <circle cx="42" cy="34" r="3"/><circle cx="145" cy="26" r="2.5"/><circle cx="315" cy="40" r="3"/>
-                <circle cx="65" cy="156" r="3"/><circle cx="290" cy="158" r="2.5"/>
-              </g>
-              <!-- Gentle Brook & Wooden Plank Bridge -->
-              <path d="M168 0 Q192 95 162 190 L204 190 Q232 95 208 0 Z" fill="#9EC4D6"/>
-              <path d="M182 32 Q192 28 202 32 M178 152 Q188 148 198 152" stroke="#FAF6F0" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.7"/>
-
-              <!-- Clean Winding Ribbon Maze Path -->
-              <path d="M46 142 H112 V54 H254 V126 H302" fill="none" stroke="#D5C3A8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M46 142 H112 V54 H254 V126 H302" fill="none" stroke="#EFE5D4" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-
-              <!-- Wooden Bridge Over Stream -->
-              <g transform="translate(164, 38)">
-                <rect x="0" y="0" width="44" height="32" rx="5" fill="#B58963" stroke="#6E523E" stroke-width="2.2"/>
-                <line x1="11" y1="3" x2="11" y2="29" stroke="#8A6343" stroke-width="2"/>
-                <line x1="22" y1="3" x2="22" y2="29" stroke="#8A6343" stroke-width="2"/>
-                <line x1="33" y1="3" x2="33" y2="29" stroke="#8A6343" stroke-width="2"/>
-              </g>
-
-              <!-- Cozy Storybook Trees -->
-              <g>
-                <rect x="52" y="64" width="8" height="16" rx="2" fill="#8C6D56"/>
-                <circle cx="56" cy="52" r="18" fill="#6E8B74"/>
-                <circle cx="51" cy="48" r="10" fill="#8FA893"/>
-              </g>
-              <g>
-                <rect x="136" y="132" width="8" height="16" rx="2" fill="#8C6D56"/>
-                <circle cx="140" cy="120" r="17" fill="#6E8B74"/>
-                <circle cx="135" cy="116" r="9" fill="#8FA893"/>
-              </g>
-
-              <!-- Wild Strawberry Treat on Path -->
-              <g transform="translate(112, 54)">
-                <circle cx="0" cy="0" r="13" fill="#FFFDF9" stroke="#DFC074" stroke-width="2"/>
-                <circle cx="0" cy="2" r="6.5" fill="#D97B76"/>
-                <path d="M-4 -4 L0 -7 L4 -4 Z" fill="#6E8B74"/>
-              </g>
-
-              <!-- Cozy Home Cottage at End of Path -->
-              <g transform="translate(274, 86)">
-                <circle cx="28" cy="36" r="28" fill="#F4D58D" opacity="0.45"/>
-                <rect x="10" y="26" width="36" height="26" rx="4" fill="#FAF6F0" stroke="#6E523E" stroke-width="2.2"/>
-                <path d="M4 28 L28 8 L52 28 Z" fill="#D99B78" stroke="#6E523E" stroke-width="2.2" stroke-linejoin="round"/>
-                <rect x="23" y="37" width="10" height="15" rx="5" fill="#8C6D56"/>
-                <circle cx="17" cy="36" r="3" fill="#F4D58D"/>
-              </g>
-
-              <!-- Pip the Fox Walking on the Path -->
-              <g class="gentle-bob" transform="translate(56, 124)">
-                <ellipse cx="0" cy="18" rx="14" ry="5" fill="rgba(74,63,53,0.18)"/>
-                <polygon points="-11,-4 -13,-19 -2,-9" fill="#D98357"/>
-                <polygon points="11,-4 13,-19 2,-9" fill="#D98357"/>
-                <ellipse cx="0" cy="2" rx="16" ry="14" fill="#D98357"/>
-                <path d="M-16 2 C-12 13 -4 16 0 16 C4 16 12 13 16 2 C9 5 4 4 0 1 C-4 4 -9 5 -16 2 Z" fill="#FAF6F0"/>
-                <circle cx="-5.5" cy="0" r="2" fill="#4A3F35"/>
-                <circle cx="5.5" cy="0" r="2" fill="#4A3F35"/>
-                <circle cx="0" cy="6.5" r="2.6" fill="#4A3F35"/>
-              </g>
-            </svg>
-          `
+          illustrationSvg: `<svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+            <rect width="400" height="210" fill="#DCEAD7"/>
+            <path d="M0 130 Q110 95 220 128 T400 112 L400 210 L0 210 Z" fill="#B5CCB0"/>
+            <path d="M0 155 Q150 130 280 158 T400 146 L400 210 L0 210 Z" fill="#9BB596"/>
+            <path d="M48 168 C95 168, 105 112, 165 112 C225 112, 225 152, 285 152 C325 152, 340 115, 355 96" fill="none" stroke="#D4C3A8" stroke-width="28" stroke-linecap="round"/>
+            <path d="M48 168 C95 168, 105 112, 165 112 C225 112, 225 152, 285 152 C325 152, 340 115, 355 96" fill="none" stroke="#EFE4D2" stroke-width="21" stroke-linecap="round"/>
+            <g transform="translate(328, 52)">
+              <path d="M4 34 L26 14 L48 34 Z" fill="#D99B78" stroke="#6E523E" stroke-width="2.5" stroke-linejoin="round"/>
+              <rect x="10" y="32" width="32" height="22" rx="4" fill="#FAF6F0" stroke="#6E523E" stroke-width="2.5"/>
+              <rect x="21" y="39" width="10" height="15" rx="5" fill="#8C6D56"/>
+              <circle cx="16" cy="40" r="3" fill="#F4D58D"/>
+              <circle cx="36" cy="40" r="3" fill="#F4D58D"/>
+            </g>
+            <g transform="translate(152, 96)">
+              <circle cx="13" cy="14" r="11" fill="#FAF6F0" opacity="0.85"/>
+              <path d="M13 21 C8 18 7 13 8.5 10 C10 7.5 16 7.5 17.5 10 C19 13 18 18 13 21 Z" fill="#D97E6A"/>
+              <path d="M9.5 9.5 L13 11.5 L16.5 9.5 L14.5 7.5 L13 8.8 L11.5 7.5 Z" fill="#7FA07A"/>
+            </g>
+            <g transform="translate(56, 128)" class="gentle-bob">
+              <ellipse cx="14" cy="34" rx="14" ry="4.5" fill="rgba(74,63,53,0.16)"/>
+              <polygon points="8,14 6,2 15,10" fill="#D98357"/>
+              <polygon points="24,14 26,2 17,10" fill="#D98357"/>
+              <circle cx="16" cy="19" r="13" fill="#D98357"/>
+              <path d="M4 19 C7 27 13 29 16 29 C19 29 25 27 28 19 C23 22 19 20 16 18 C13 20 9 22 4 19 Z" fill="#FAF6F0"/>
+              <circle cx="11.5" cy="17" r="1.7" fill="#4A3F35"/>
+              <circle cx="20.5" cy="17" r="1.7" fill="#4A3F35"/>
+              <circle cx="16" cy="22" r="2.2" fill="#4A3F35"/>
+            </g>
+            <g fill="#799974">
+              <circle cx="255" cy="96" r="18"/><circle cx="272" cy="102" r="14"/>
+              <rect x="260" y="108" width="7" height="16" rx="3" fill="#8C6D56"/>
+            </g>
+          </svg>`
         },
         {
           id: 'sticker-studio',
-          title: 'Cozy Sticker Studio',
-          badgeHtml: 'Cozy Sticker Studio',
-          subtitle: 'Create quiet felt-board stories with animals, nature & weather',
+          title: 'Sticker Stories',
+          badgeHtml: `<span class="px-1.5 py-0.5 rounded-lg bg-[#D99B78]/20 border border-[#D99B78]/45 text-[#B46B46]">Sticker</span> <span>Stories</span>`,
+          subtitle: 'Arrange cozy animals, trees & skies to make a picture',
+          tags: ['5 Scenes', '33 Stickers', 'Postcards'],
           defaultHref: './sticker-studio/',
-          accentBg: '#DCECEF',
+          accentBg: '#F4E6D8',
           pillBg: '#D99B78',
           pillBorder: '#C27F5B',
-          tags: ['5 Backdrops', '33 Stickers', 'Save Postcards'],
-          illustrationSvg: `
-            <svg viewBox="0 0 360 190" class="w-full h-full block" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="card-studio-sky" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#DCECEF"/>
-                  <stop offset="100%" stop-color="#F5EFE2"/>
-                </linearGradient>
-              </defs>
-              <rect width="360" height="190" fill="url(#card-studio-sky)"/>
-              <!-- Warm Morning Sun -->
-              <circle cx="295" cy="44" r="28" fill="#F6E6BA" opacity="0.65"/>
-              <circle cx="295" cy="44" r="17" fill="#F9EBC4"/>
-
-              <!-- Pastel Rainbow -->
-              <g transform="translate(88, 66)">
-                <path d="M-36 18 A36 36 0 0 1 36 18" fill="none" stroke="#D99B78" stroke-width="5.5" stroke-linecap="round"/>
-                <path d="M-29 18 A29 29 0 0 1 29 18" fill="none" stroke="#EED083" stroke-width="5.5" stroke-linecap="round"/>
-                <path d="M-22 18 A22 22 0 0 1 22 18" fill="none" stroke="#8FA893" stroke-width="5.5" stroke-linecap="round"/>
-                <path d="M-15 18 A15 15 0 0 1 15 18" fill="none" stroke="#8FAEC4" stroke-width="5.5" stroke-linecap="round"/>
-              </g>
-
-              <!-- Rolling Meadow Hills -->
-              <path d="M-10 122 Q95 92 200 120 T370 110 L370 190 L-10 190 Z" fill="#B5C9AD"/>
-              <path d="M-10 140 Q130 118 260 142 T370 132 L370 190 L-10 190 Z" fill="#96B28D"/>
-
-              <!-- Die-Cut Sleepy Bear Sticker -->
-              <g class="gentle-bob" transform="translate(176, 114)">
-                <circle cx="0" cy="0" r="34" fill="#FFFDF9" stroke="rgba(74,63,53,0.12)" stroke-width="2"/>
-                <circle cx="-14" cy="-16" r="7" fill="#9A785C"/>
-                <circle cx="14" cy="-16" r="7" fill="#9A785C"/>
-                <ellipse cx="0" cy="12" rx="17" ry="15" fill="#9A785C"/>
-                <ellipse cx="0" cy="-6" rx="16" ry="14" fill="#9A785C"/>
-                <ellipse cx="0" cy="-2" rx="7.5" ry="5.5" fill="#E6D2BC"/>
-                <path d="M-14 4 Q0 10 14 4 L12 10 Q0 15 -12 10 Z" fill="#8FAEC4"/>
-                <circle cx="-6.5" cy="-8" r="1.8" fill="#4A3F35"/>
-                <circle cx="6.5" cy="-8" r="1.8" fill="#4A3F35"/>
-                <ellipse cx="0" cy="-4" rx="2.6" ry="2" fill="#4A3F35"/>
-              </g>
-
-              <!-- Die-Cut Toadstool Sticker -->
-              <g transform="translate(262, 128)">
-                <circle cx="0" cy="0" r="24" fill="#FFFDF9" stroke="rgba(74,63,53,0.12)" stroke-width="2"/>
-                <rect x="-5" y="1" width="10" height="15" rx="4" fill="#F4ECE0"/>
-                <path d="M-15 2 C-15 -13, 15 -13, 15 2 Z" fill="#D99B78"/>
-                <circle cx="-6" cy="-5" r="2.2" fill="#FAF6F0"/>
-                <circle cx="6" cy="-4" r="2.4" fill="#FAF6F0"/>
-              </g>
-
-              <!-- Die-Cut Bunny Sticker -->
-              <g transform="translate(94, 130)">
-                <circle cx="0" cy="0" r="23" fill="#FFFDF9" stroke="rgba(74,63,53,0.12)" stroke-width="2"/>
-                <ellipse cx="-5" cy="-14" rx="3.5" ry="9" fill="#E8DFD1"/>
-                <ellipse cx="5" cy="-14" rx="3.5" ry="9" fill="#E8DFD1"/>
-                <circle cx="0" cy="-1" r="10" fill="#E8DFD1"/>
-                <ellipse cx="0" cy="11" rx="11" ry="8" fill="#E8DFD1"/>
-                <circle cx="-4" cy="-2" r="1.6" fill="#4A3F35"/>
-                <circle cx="4" cy="-2" r="1.6" fill="#4A3F35"/>
-              </g>
-            </svg>
-          `
+          illustrationSvg: `<svg viewBox="0 0 400 210" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+            <rect width="400" height="210" fill="#E3EFEF"/>
+            <circle cx="322" cy="52" r="26" fill="#F5D37E" stroke="#FFFDF9" stroke-width="5"/>
+            <path d="M72 64 C58 64 52 54 56 46 C59 38 70 36 77 41 C83 32 98 31 106 39 C115 41 119 50 115 58 C112 63 105 64 98 64 Z" fill="#FFFDF9"/>
+            <path d="M0 142 Q130 112 260 140 T400 128 L400 210 L0 210 Z" fill="#A8C19F"/>
+            <path d="M0 166 Q180 144 320 168 T400 160 L400 210 L0 210 Z" fill="#8FA893"/>
+            <g transform="translate(88, 92)">
+              <rect x="14" y="42" width="12" height="24" rx="4" fill="#9C785B" stroke="#FFFDF9" stroke-width="4"/>
+              <circle cx="20" cy="28" r="22" fill="#8FB08B" stroke="#FFFDF9" stroke-width="5"/>
+            </g>
+            <g transform="translate(174, 96)" class="gentle-bob">
+              <ellipse cx="22" cy="18" rx="6" ry="16" transform="rotate(-10 22 18)" fill="#EAE2D6" stroke="#FFFDF9" stroke-width="5"/>
+              <ellipse cx="38" cy="18" rx="6" ry="16" transform="rotate(10 38 18)" fill="#EAE2D6" stroke="#FFFDF9" stroke-width="5"/>
+              <ellipse cx="30" cy="54" rx="18" ry="16" fill="#EAE2D6" stroke="#FFFDF9" stroke-width="5"/>
+              <circle cx="30" cy="34" r="15" fill="#EAE2D6" stroke="#FFFDF9" stroke-width="5"/>
+              <ellipse cx="22" cy="18" rx="5.5" ry="15" transform="rotate(-10 22 18)" fill="#EAE2D6"/>
+              <ellipse cx="38" cy="18" rx="5.5" ry="15" transform="rotate(10 38 18)" fill="#EAE2D6"/>
+              <ellipse cx="30" cy="54" rx="17" ry="15" fill="#EAE2D6"/>
+              <circle cx="30" cy="34" r="14.5" fill="#EAE2D6"/>
+              <circle cx="25" cy="32" r="2" fill="#4A3F35"/>
+              <circle cx="35" cy="32" r="2" fill="#4A3F35"/>
+              <ellipse cx="30" cy="36" rx="2.5" ry="1.8" fill="#E39E93"/>
+            </g>
+            <g transform="translate(262, 122)">
+              <rect x="14" y="24" width="12" height="20" rx="5" fill="#F2EAE0" stroke="#FFFDF9" stroke-width="4"/>
+              <path d="M4 26 C4 8 36 8 36 26 Z" fill="#D67C65" stroke="#FFFDF9" stroke-width="4"/>
+              <circle cx="15" cy="18" r="3" fill="#FAF6F0"/>
+              <circle cx="25" cy="18" r="2.8" fill="#FAF6F0"/>
+            </g>
+          </svg>`
         }
       ];
-
-      const STORAGE_KEY = 'quiet_play_shelf_paths_v1';
 
       /* ======================================================================
          2. GENERATE HOME SCREEN PNG ICON & STANDALONE MANIFEST
          ====================================================================== */
+      function drawRoundRectPath(targetCtx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        targetCtx.beginPath();
+        targetCtx.moveTo(x + radius, y);
+        targetCtx.arcTo(x + w, y, x + w, y + h, radius);
+        targetCtx.arcTo(x + w, y + h, x, y + h, radius);
+        targetCtx.arcTo(x, y + h, x, y, radius);
+        targetCtx.arcTo(x, y, x + w, y, radius);
+        targetCtx.closePath();
+      }
+
       function setupHomeScreenLogoAndManifest() {
         try {
           const iconCanvas = document.createElement('canvas');
@@ -438,63 +487,79 @@
           // Warm cream medallion
           ictx.fillStyle = '#FAF6F0';
           ictx.beginPath();
-          ictx.arc(256, 236, 174, 0, Math.PI * 2);
+          ictx.arc(256, 224, 168, 0, Math.PI * 2);
           ictx.fill();
 
-          // Open storybook pages
-          ictx.fillStyle = '#F2ECE1';
-          ictx.strokeStyle = '#8C6D56';
-          ictx.lineWidth = 14;
-          ictx.lineJoin = 'round';
-          ictx.beginPath();
-          ictx.moveTo(148, 304);
-          ictx.quadraticCurveTo(202, 278, 256, 304);
-          ictx.quadraticCurveTo(310, 278, 364, 304);
-          ictx.lineTo(364, 206);
-          ictx.quadraticCurveTo(310, 180, 256, 206);
-          ictx.quadraticCurveTo(202, 180, 148, 206);
-          ictx.closePath();
-          ictx.fill();
-          ictx.stroke();
-
-          ictx.beginPath();
-          ictx.moveTo(256, 206);
-          ictx.lineTo(256, 304);
-          ictx.stroke();
-
-          // Guiding star above book
-          ictx.fillStyle = '#F4D58D';
-          ictx.strokeStyle = '#D99B78';
+          // Soft golden-sage ring
+          ictx.strokeStyle = '#E8C988';
           ictx.lineWidth = 8;
           ictx.beginPath();
-          const sx = 256;
-          const sy = 144;
-          ictx.moveTo(sx, sy - 42);
-          ictx.lineTo(sx + 13, sy - 13);
-          ictx.lineTo(sx + 42, sy);
-          ictx.lineTo(sx + 13, sy + 13);
-          ictx.lineTo(sx, sy + 42);
-          ictx.lineTo(sx - 13, sy + 13);
-          ictx.lineTo(sx - 42, sy);
-          ictx.lineTo(sx - 13, sy - 13);
-          ictx.closePath();
-          ictx.fill();
+          ictx.arc(256, 224, 148, 0, Math.PI * 2);
           ictx.stroke();
 
-          // Title banner
+          // Dreamy crescent moon
+          ictx.fillStyle = '#E8B949';
+          ictx.beginPath();
+          ictx.arc(218, 172, 48, 0, Math.PI * 2);
+          ictx.fill();
+          ictx.fillStyle = '#FAF6F0';
+          ictx.beginPath();
+          ictx.arc(240, 158, 40, 0, Math.PI * 2);
+          ictx.fill();
+
+          // Four-point star
+          ictx.fillStyle = '#D99B78';
+          ictx.beginPath();
+          const sx = 304;
+          const sy = 166;
+          ictx.moveTo(sx, sy - 42);
+          ictx.lineTo(sx + 12, sy - 12);
+          ictx.lineTo(sx + 42, sy);
+          ictx.lineTo(sx + 12, sy + 12);
+          ictx.lineTo(sx, sy + 42);
+          ictx.lineTo(sx - 12, sy + 12);
+          ictx.lineTo(sx - 42, sy);
+          ictx.lineTo(sx - 12, sy - 12);
+          ictx.closePath();
+          ictx.fill();
+
+          // Curved wooden shelf & little play treasures
+          ictx.strokeStyle = '#9C785B';
+          ictx.lineWidth = 18;
+          ictx.lineCap = 'round';
+          ictx.beginPath();
+          ictx.moveTo(154, 294);
+          ictx.quadraticCurveTo(256, 316, 358, 294);
+          ictx.stroke();
+
+          ictx.fillStyle = '#8FA893';
+          drawRoundRectPath(ictx, 184, 240, 32, 48, 8);
+          ictx.fill();
+
+          ictx.fillStyle = '#8FAEC4';
+          drawRoundRectPath(ictx, 224, 250, 28, 38, 8);
+          ictx.fill();
+
+          ictx.fillStyle = '#D99B78';
+          ictx.beginPath();
+          ictx.arc(306, 268, 22, 0, Math.PI * 2);
+          ictx.fill();
+
+          // Prominent Title Banner on Home-Screen Icon
           ictx.fillStyle = '#FFFDF9';
-          ictx.font = '900 50px Nunito, system-ui, sans-serif';
+          ictx.font = '900 44px Nunito, system-ui, sans-serif';
           ictx.textAlign = 'center';
           ictx.textBaseline = 'middle';
-          ictx.fillText('Quiet Play', 256, 454);
+          ictx.fillText('Quiet Play Shelf', 256, 448);
 
           const pngDataUrl = iconCanvas.toDataURL('image/png');
+
           const appleIcon = document.getElementById('apple-touch-icon');
           if (appleIcon) appleIcon.href = pngDataUrl;
 
           const manifestObj = {
             name: 'Quiet Play Shelf',
-            short_name: 'Quiet Play',
+            short_name: 'Quiet Play Shelf',
             start_url: '.',
             display: 'standalone',
             background_color: '#FAF6F0',
@@ -509,16 +574,19 @@
             ]
           };
 
-          const blob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
           const manifestLink = document.getElementById('app-manifest');
-          if (manifestLink) manifestLink.href = URL.createObjectURL(blob);
+          if (manifestLink) {
+            manifestLink.href =
+              'data:application/manifest+json;charset=utf-8,' +
+              encodeURIComponent(JSON.stringify(manifestObj));
+          }
         } catch (_) {
-          // Fallback to inline SVG favicon
+          // Graceful fallback to inline SVG favicon
         }
       }
 
       /* ======================================================================
-         3. GENTLE MARIMBA CHIME SYNTHESIZER
+         3. GENTLE MARIMBA CHIMES FOR SHELF INTERACTIONS
          ====================================================================== */
       class ShelfAudio {
         constructor() {
@@ -526,62 +594,52 @@
           this.enabled = true;
         }
 
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
         playPluck(freq = 392.0) {
-          if (!this.enabled) return;
-          try {
-            if (!this.ctx) {
-              const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              if (AudioCtx) this.ctx = new AudioCtx();
-            }
-            if (!this.ctx) return;
-            if (this.ctx.state === 'suspended') {
-              this.ctx.resume().catch(() => {});
-            }
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
 
-            const now = this.ctx.currentTime;
-            const osc = this.ctx.createOscillator();
-            const gain = this.ctx.createGain();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
 
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.075, now + 0.016);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
 
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(0.075, now + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        }
 
-            osc.connect(gain);
-            gain.connect(this.ctx.destination);
-            osc.start(now);
-            osc.stop(now + 0.38);
-          } catch (_) {}
+        playWarmChord() {
+          [261.63, 329.63, 392.0, 523.25].forEach((freq, i) => {
+            setTimeout(() => this.playPluck(freq), i * 65);
+          });
         }
       }
 
       const audio = new ShelfAudio();
 
       /* ======================================================================
-         4. LOAD & RENDER GAME CARDS + PARENT FOLDER CONFIGURATION
+         4. GAME SHELF CARDS & PARENT SUBFOLDER CONFIGURATION
          ====================================================================== */
-      function loadSavedPaths() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          return raw ? JSON.parse(raw) : {};
-        } catch (_) {
-          return {};
-        }
-      }
-
-      function savePathsToStorage(map) {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(map));
-        } catch (_) {}
-      }
-
-      function getEffectiveHref(game) {
-        const saved = loadSavedPaths();
-        return saved[game.id] && saved[game.id].trim() ? saved[game.id].trim() : game.defaultHref;
-      }
-
       const gamesGrid = document.getElementById('games-grid');
       const btnSound = document.getElementById('btn-sound');
       const iconSoundOn = document.getElementById('icon-sound-on');
@@ -591,57 +649,66 @@
       const parentModal = document.getElementById('parent-modal');
       const btnCloseParent = document.getElementById('btn-close-parent');
       const parentInputs = document.getElementById('parent-inputs');
-      const btnSavePaths = document.getElementById('btn-save-paths');
       const btnResetPaths = document.getElementById('btn-reset-paths');
+      const btnSavePaths = document.getElementById('btn-save-paths');
       const parentSavedBadge = document.getElementById('parent-saved-badge');
 
+      function loadSavedPaths() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (_) {}
+        return {};
+      }
+
+      function savePaths(pathMap) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(pathMap));
+        } catch (_) {}
+      }
+
       function renderGameCards() {
+        if (!gamesGrid) return;
+        const customPaths = loadSavedPaths();
         gamesGrid.innerHTML = '';
 
         DEFAULT_GAMES.forEach((game, index) => {
-          const href = getEffectiveHref(game);
+          const href = customPaths[game.id] || game.defaultHref;
+
           const card = document.createElement('a');
           card.href = href;
-          card.setAttribute('aria-label', `Play ${game.title}`);
-          card.style.animationDelay = `${0.06 * (index + 1)}s`;
+          card.style.animationDelay = `${0.06 + index * 0.08}s`;
           card.className =
-            'game-card animate-shelf-in group block rounded-3xl bg-[#FFFDF9] border-4 border-[#FFFDF9] shadow-lg overflow-hidden focus:outline-none focus:ring-4 focus:ring-[#8FA893]/50';
+            'game-card animate-shelf-in group block rounded-3xl bg-[#FFFDF9]/95 border-4 border-[#FFFDF9] overflow-hidden shadow-md focus:outline-none focus:ring-4 focus:ring-[#8FA893]/40';
 
           const tagsHtml = game.tags
             .map(
               (tag) =>
-                `<span class="px-2.5 py-1 rounded-full bg-[#F2ECE1] border border-[#E2D6C3] text-[11px] font-extrabold text-[#6E6257]">${tag}</span>`
+                `<span class="px-2.5 py-1 rounded-full bg-[#F2ECE1] border border-[#E4DAC9] text-[11px] font-extrabold text-[#6E6257]">${tag}</span>`
             )
             .join('');
 
           card.innerHTML = `
-            <!-- Illustrated Storybook Window -->
-            <div class="relative w-full h-44 sm:h-52 overflow-hidden" style="background-color: ${game.accentBg};">
+            <div class="relative w-full h-44 sm:h-48 overflow-hidden" style="background-color: ${game.accentBg};">
               ${game.illustrationSvg}
             </div>
-
-            <!-- Card Title, Description & Big Kid-Friendly Play Button -->
-            <div class="p-4 sm:p-5 flex flex-col gap-3 bg-[#FAF6F0]">
-              <div class="flex items-start justify-between gap-3">
+            <div class="p-4 sm:p-5 flex flex-col gap-3">
+              <div class="flex items-start justify-between gap-2">
                 <div>
-                  <h2 class="text-xl sm:text-2xl font-black tracking-tight text-[#4A3F35]">
+                  <h2 class="text-xl sm:text-2xl font-black tracking-tight text-[#4A3F35] flex items-center flex-wrap gap-1">
                     ${game.badgeHtml}
                   </h2>
-                  <p class="text-xs sm:text-sm font-bold text-[#6E6257] mt-1 leading-snug">
+                  <p class="text-xs sm:text-sm font-bold text-[#7A6F64] mt-1 leading-snug">
                     ${game.subtitle}
                   </p>
                 </div>
-
-                <!-- Large Tactile Play Pill -->
-                <span style="background-color: ${game.pillBg}; border-color: ${game.pillBorder};" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl border text-sm font-black text-[#FFFDF9] shadow-sm group-hover:brightness-105 transition">
+                <span class="cozy-btn shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-black text-[#FFFDF9] shadow-sm border" style="background-color: ${game.pillBg}; border-color: ${game.pillBorder};">
                   <span>Play</span>
-                  <svg viewBox="0 0 24 24" class="w-4 h-4 fill-current">
-                    <polygon points="6,4 20,12 6,20"/>
+                  <svg viewBox="0 0 24 24" class="w-4 h-4" fill="currentColor">
+                    <path d="M8 5.5v13l10-6.5z"/>
                   </svg>
                 </span>
               </div>
-
-              <!-- Gentle Feature Pills -->
               <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
                 ${tagsHtml}
               </div>
@@ -656,39 +723,43 @@
         });
       }
 
-      function openParentModal() {
-        parentSavedBadge.classList.add('hidden');
+      function populateParentInputs() {
+        if (!parentInputs) return;
+        const customPaths = loadSavedPaths();
         parentInputs.innerHTML = '';
 
         DEFAULT_GAMES.forEach((game) => {
-          const wrapper = document.createElement('label');
-          wrapper.className = 'flex flex-col gap-1';
-          wrapper.innerHTML = `
+          const currentVal = customPaths[game.id] || game.defaultHref;
+          const row = document.createElement('label');
+          row.className = 'flex flex-col gap-1';
+          row.innerHTML = `
             <span class="text-xs font-extrabold text-[#4A3F35]">${game.title} Folder Path</span>
             <input
               type="text"
               data-game-id="${game.id}"
-              value="${getEffectiveHref(game)}"
+              value="${currentVal.replace(/"/g, '&quot;')}"
               placeholder="${game.defaultHref}"
-              class="w-full px-3.5 py-2.5 rounded-2xl bg-[#FFFDF9] border-2 border-[#E2D6C3] focus:border-[#8FA893] focus:outline-none text-sm font-bold text-[#4A3F35]"
+              class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#D8CCB8] font-mono text-xs sm:text-sm text-[#4A3F35] focus:outline-none focus:border-[#8FA893]"
             />
           `;
-          parentInputs.appendChild(wrapper);
+          parentInputs.appendChild(row);
         });
-
-        parentModal.classList.remove('hidden');
       }
 
       btnSound.addEventListener('click', () => {
         audio.enabled = !audio.enabled;
         iconSoundOn.classList.toggle('hidden', !audio.enabled);
         iconSoundOff.classList.toggle('hidden', audio.enabled);
-        if (audio.enabled) audio.playPluck(523.25);
+        if (audio.enabled) {
+          audio.playWarmChord();
+        }
       });
 
       btnParentSetup.addEventListener('click', () => {
+        parentSavedBadge.classList.add('hidden');
+        populateParentInputs();
+        parentModal.classList.remove('hidden');
         audio.playPluck(329.63);
-        openParentModal();
       });
 
       btnCloseParent.addEventListener('click', () => {
@@ -702,27 +773,239 @@
       });
 
       btnSavePaths.addEventListener('click', () => {
-        const updated = {};
+        const nextPaths = {};
         parentInputs.querySelectorAll('input[data-game-id]').forEach((input) => {
-          updated[input.dataset.gameId] = input.value.trim();
+          const id = input.dataset.gameId;
+          const cleaned = input.value.trim();
+          if (cleaned) {
+            nextPaths[id] = cleaned;
+          }
         });
-        savePathsToStorage(updated);
+        savePaths(nextPaths);
         renderGameCards();
         parentSavedBadge.classList.remove('hidden');
-        audio.playPluck(523.25);
+        audio.playWarmChord();
       });
 
       btnResetPaths.addEventListener('click', () => {
-        savePathsToStorage({});
-        openParentModal();
+        savePaths({});
+        populateParentInputs();
         renderGameCards();
+        parentSavedBadge.classList.remove('hidden');
         audio.playPluck(293.66);
       });
 
-      window.onload = function () {
-        setupHomeScreenLogoAndManifest();
-        renderGameCards();
-      };
+      /* ======================================================================
+         5. CALMLY MAGICAL ANIMATED BACKGROUND (Pastel Aurora, Dandelion Seeds,
+            Iridescent Dew-Bubbles & Twinkling Four-Point Stars — No Fireflies)
+         ====================================================================== */
+      function initAmbientCanvas() {
+        const ambientCanvas = document.getElementById('magic-ambient-canvas');
+        if (!ambientCanvas) return;
+        const actx = ambientCanvas.getContext('2d');
+        const seeds = [];
+        const bubbles = [];
+        const stars = [];
+        let w = 0;
+        let h = 0;
+        let timeSec = 0;
+
+        function syncAmbientSize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          ambientCanvas.width = Math.round(w * dpr);
+          ambientCanvas.height = Math.round(h * dpr);
+          actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          if (seeds.length === 0) {
+            const seedCount = w < 640 ? 9 : 15;
+            for (let i = 0; i < seedCount; i++) {
+              seeds.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                size: 8 + Math.random() * 5,
+                vx: 0.25 + Math.random() * 0.28,
+                vy: -0.14 - Math.random() * 0.16,
+                phase: Math.random() * Math.PI * 2,
+                tilt: (Math.random() - 0.5) * 0.5
+              });
+            }
+
+            const bubbleCount = w < 640 ? 7 : 12;
+            const tints = [
+              'rgba(143, 174, 196, 0.24)',
+              'rgba(244, 213, 141, 0.24)',
+              'rgba(143, 168, 147, 0.22)',
+              'rgba(217, 155, 120, 0.20)'
+            ];
+            for (let i = 0; i < bubbleCount; i++) {
+              bubbles.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r: 7 + Math.random() * 11,
+                vy: -0.18 - Math.random() * 0.2,
+                phase: Math.random() * Math.PI * 2,
+                tint: tints[i % tints.length]
+              });
+            }
+
+            const starCount = w < 640 ? 10 : 18;
+            for (let i = 0; i < starCount; i++) {
+              stars.push({
+                x: Math.random() * w,
+                y: Math.random() * (h * 0.72),
+                size: 4 + Math.random() * 4.5,
+                phase: Math.random() * Math.PI * 2,
+                color: i % 2 === 0 ? '#E8B949' : '#D99B78'
+              });
+            }
+          }
+        }
+
+        function drawFourPointStar(x, y, radius, alpha, color) {
+          actx.save();
+          actx.translate(x, y);
+          actx.globalAlpha = alpha;
+          actx.fillStyle = color;
+          const inner = radius * 0.28;
+          actx.beginPath();
+          actx.moveTo(0, -radius);
+          actx.lineTo(inner, -inner);
+          actx.lineTo(radius, 0);
+          actx.lineTo(inner, inner);
+          actx.lineTo(0, radius);
+          actx.lineTo(-inner, inner);
+          actx.lineTo(-radius, 0);
+          actx.lineTo(-inner, -inner);
+          actx.closePath();
+          actx.fill();
+          actx.restore();
+        }
+
+        function drawDandelionSeed(s) {
+          actx.save();
+          actx.translate(s.x, s.y);
+          actx.rotate(s.tilt + Math.sin(s.phase) * 0.22);
+          actx.strokeStyle = 'rgba(122, 111, 100, 0.34)';
+          actx.lineWidth = 1.2;
+          actx.lineCap = 'round';
+
+          // Delicate stem & seed dot
+          actx.beginPath();
+          actx.moveTo(0, 0);
+          actx.lineTo(0, s.size);
+          actx.stroke();
+
+          actx.fillStyle = 'rgba(156, 120, 91, 0.55)';
+          actx.beginPath();
+          actx.ellipse(0, s.size + 1.5, 1.4, 2.4, 0, 0, Math.PI * 2);
+          actx.fill();
+
+          // Feathery parachute rays
+          const rays = [-0.75, -0.38, 0, 0.38, 0.75];
+          rays.forEach((ang) => {
+            actx.beginPath();
+            actx.moveTo(0, 0);
+            actx.lineTo(Math.sin(ang) * s.size * 0.72, -Math.cos(ang) * s.size * 0.72);
+            actx.stroke();
+          });
+          actx.restore();
+        }
+
+        function drawAmbientFrame() {
+          timeSec += 0.012;
+          actx.clearRect(0, 0, w, h);
+
+          // 1. Soft Pastel Watercolor Aurora Ribbons
+          const ribbons = [
+            { yBase: h * 0.22, amp: 24, freq: 0.0028, speed: 0.55, color: 'rgba(143, 168, 147, 0.11)', width: 54 },
+            { yBase: h * 0.36, amp: 28, freq: 0.0022, speed: -0.42, color: 'rgba(143, 174, 196, 0.11)', width: 62 },
+            { yBase: h * 0.52, amp: 20, freq: 0.0032, speed: 0.36, color: 'rgba(244, 213, 141, 0.13)', width: 48 }
+          ];
+          ribbons.forEach((rb) => {
+            actx.save();
+            actx.strokeStyle = rb.color;
+            actx.lineWidth = rb.width;
+            actx.lineCap = 'round';
+            actx.beginPath();
+            for (let x = -40; x <= w + 40; x += 36) {
+              const y =
+                rb.yBase +
+                Math.sin(x * rb.freq + timeSec * rb.speed) * rb.amp +
+                Math.cos(x * rb.freq * 0.6 - timeSec * rb.speed * 0.7) * (rb.amp * 0.45);
+              if (x === -40) actx.moveTo(x, y);
+              else actx.lineTo(x, y);
+            }
+            actx.stroke();
+            actx.restore();
+          });
+
+          // 2. Twinkling Four-Point Storybook Stars
+          stars.forEach((st) => {
+            st.phase += 0.022;
+            const alpha = 0.22 + 0.48 * (0.5 + 0.5 * Math.sin(st.phase));
+            const scale = 0.8 + 0.3 * Math.sin(st.phase);
+            drawFourPointStar(st.x, st.y, st.size * scale, alpha, st.color);
+          });
+
+          // 3. Iridescent Pastel Dew-Bubbles
+          bubbles.forEach((b) => {
+            b.phase += 0.015;
+            b.y += b.vy;
+            b.x += Math.sin(b.phase) * 0.28;
+
+            if (b.y < -b.r * 2) {
+              b.y = h + b.r * 2;
+              b.x = Math.random() * w;
+            }
+
+            actx.save();
+            actx.fillStyle = b.tint;
+            actx.strokeStyle = 'rgba(255, 253, 249, 0.65)';
+            actx.lineWidth = 1.3;
+            actx.beginPath();
+            actx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            actx.fill();
+            actx.stroke();
+
+            // Soft crescent glint on bubble
+            actx.fillStyle = 'rgba(255, 253, 249, 0.75)';
+            actx.beginPath();
+            actx.arc(b.x - b.r * 0.34, b.y - b.r * 0.34, b.r * 0.22, 0, Math.PI * 2);
+            actx.fill();
+            actx.restore();
+          });
+
+          // 4. Floating Dandelion Wish-Seeds
+          seeds.forEach((s) => {
+            s.phase += 0.018;
+            s.x += s.vx + Math.sin(s.phase) * 0.22;
+            s.y += s.vy + Math.cos(s.phase * 0.8) * 0.14;
+
+            if (s.x > w + 24) {
+              s.x = -24;
+              s.y = Math.random() * h;
+            }
+            if (s.y < -24) {
+              s.y = h + 24;
+              s.x = Math.random() * w;
+            }
+            drawDandelionSeed(s);
+          });
+
+          requestAnimationFrame(drawAmbientFrame);
+        }
+
+        syncAmbientSize();
+        window.addEventListener('resize', syncAmbientSize);
+        requestAnimationFrame(drawAmbientFrame);
+      }
+
+      // Initialize Shelf
+      setupHomeScreenLogoAndManifest();
+      renderGameCards();
+      initAmbientCanvas();
     })();
   </script>
 </body>
