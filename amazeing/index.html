@@ -566,7 +566,7 @@
           const manifestObj = {
             name: 'aMAZEing',
             short_name: 'aMAZEing',
-            start_url: '.',
+            start_url: window.location.protocol.startsWith('http') ? window.location.href : '/',
             display: 'standalone',
             background_color: '#FAF6F0',
             theme_color: '#8FA893',
@@ -931,12 +931,12 @@
           grid: [
             '###########',
             '#S..#..T..#',
-            '###.#####.#',
-            '#.........#',
-            '#####.#####',
-            '#....T..#G#',
+            '#.#.#.###.#',
+            '#.#...#...#',
+            '#.#####.###',
+            '#T#####...#',
             '#.#####.#.#',
-            '#.T...#...#',
+            '#...T.#..G#',
             '###########'
           ]
         },
@@ -944,13 +944,13 @@
           title: 'Maze 2',
           grid: [
             '###########',
-            '#S...W.T..#',
+            '#S..#W#T..#',
             '###.#W###.#',
             '#...B.....#',
             '#.###W###.#',
-            '#T...W..#G#',
+            '#T..#W###G#',
             '###.#W###.#',
-            '#....B..T.#',
+            '###..B..T.#',
             '###########'
           ]
         },
@@ -958,13 +958,13 @@
           title: 'Maze 3',
           grid: [
             '###########',
-            '#S..#T....#',
-            '#.###.###.#',
-            '#...B...#.#',
-            '###W#W###.#',
-            '#T..B.....#',
-            '#.###.###.#',
-            '#...#..T.G#',
+            '#S..W..T..#',
+            '#.#.B.###.#',
+            '#T#.W##...#',
+            '#.#.W.#.###',
+            '#...W.#...#',
+            '###.B.###.#',
+            '#T..W....G#',
             '###########'
           ]
         },
@@ -972,13 +972,13 @@
           title: 'Maze 4',
           grid: [
             '###########',
-            '#S..W.....#',
-            '###.W.###.#',
-            '#...B.#T..#',
-            '#.###.###.#',
-            '#...#...B.#',
-            '#.#####.W.#',
-            '#T......WG#',
+            '#S....W##T#',
+            '#.###.B.#.#',
+            '#.#T..W.#.#',
+            '#.###.W...#',
+            '#.....W.###',
+            '#.###.B...#',
+            '#T###.W##G#',
             '###########'
           ]
         },
@@ -1000,13 +1000,13 @@
           title: 'Maze 6',
           grid: [
             '###########',
-            '#S..#..T..#',
-            '#.###.###.#',
-            '#...B.....#',
-            '###W#W#W###',
-            '#T..B...#G#',
-            '#.###.###.#',
-            '#.....B.T.#',
+            '#S#W##T#W##',
+            '#.#W.#.#W##',
+            '#..B....W##',
+            '#.#W.#.#W##',
+            '#T.W##..B.#',
+            '#.#W.#.#W.#',
+            '#..B..T#WG#',
             '###########'
           ]
         },
@@ -1018,9 +1018,9 @@
             '#.#.#.###.#',
             '#.#...#...#',
             '#.###.#.###',
-            '#T..#.....#',
-            '###.###.#.#',
-            '#......T#G#',
+            '#T###.....#',
+            '#####.#.#.#',
+            '#T......#G#',
             '###########'
           ]
         },
@@ -1028,13 +1028,13 @@
           title: 'Maze 8',
           grid: [
             '###########',
-            '#S..W.T.W.#',
-            '###.W.#.W.#',
+            '#S..W##TW##',
+            '###.W.#.W##',
             '#...B...B.#',
-            '#.###W###.#',
-            '#T...W..#G#',
-            '###.#W###.#',
-            '#....B..T.#',
+            '#.###.#.W.#',
+            '#T..W##.W.#',
+            '###.W.#.W.#',
+            '###.B..TBG#',
             '###########'
           ]
         },
@@ -1042,13 +1042,13 @@
           title: 'Maze 9',
           grid: [
             '###########',
-            '#S....#...#',
-            '#.###.#.#.#',
-            '#.#T..#.#.#',
-            '#.#.###.#.#',
-            '#...#...#.#',
-            '#.###.###.#',
-            '#T..#...TG#',
+            '#S....#..T#',
+            '#.###.#.###',
+            '#.#T#.#.###',
+            '#.#.#.#.###',
+            '#...#...###',
+            '#.###.#####',
+            '#T###...TG#',
             '###########'
           ]
         },
@@ -1056,13 +1056,13 @@
           title: 'Maze 10',
           grid: [
             '###########',
-            '#S..#T..W.#',
-            '#.#.###.W.#',
-            '#.#...B...#',
-            '#.###W###.#',
-            '#T...W..#G#',
-            '###.#W#.#.#',
-            '#....B..T.#',
+            '#S..#T.WT.#',
+            '#.#.###W#.#',
+            '#.#....B..#',
+            '#.###.#W###',
+            '#T###.#W#G#',
+            '#####.#W#.#',
+            '#T.....BT.#',
             '###########'
           ]
         }
@@ -1088,9 +1088,14 @@
         player: {
           r: 1,
           c: 1,
+          fromR: 1,
+          fromC: 1,
           visualR: 1,
           visualC: 1,
+          stepProgress: 1,
+          isStepping: false,
           facing: 1,
+          visualFacing: 1,
           hopPhase: 0,
           bumpTimer: 0,
           bumpDirR: 0,
@@ -1184,134 +1189,186 @@
       }
 
       function findShortestPath(startPos, endPos, grid = state.grid) {
-        const rows = grid.length;
-        const cols = grid[0].length;
-        const visited = Array.from({ length: rows }, () => Array(cols).fill(false));
-        const parent = Array.from({ length: rows }, () => Array(cols).fill(null));
+        if (!startPos || !endPos || !grid || !grid.length) return [];
+        const rCount = grid.length;
+        const cCount = grid[0].length;
+        if (!isWalkableTile(startPos.r, startPos.c, grid) || !isWalkableTile(endPos.r, endPos.c, grid)) {
+          return [];
+        }
+
         const queue = [{ r: startPos.r, c: startPos.c }];
+        const visited = Array.from({ length: rCount }, () => Array(cCount).fill(false));
+        const parent = Array.from({ length: rCount }, () => Array(cCount).fill(null));
         visited[startPos.r][startPos.c] = true;
 
         const dirs = [
-          { r: -1, c: 0 },
-          { r: 1, c: 0 },
-          { r: 0, c: -1 },
-          { r: 0, c: 1 }
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1]
         ];
 
         while (queue.length > 0) {
-          const curr = queue.shift();
-          if (curr.r === endPos.r && curr.c === endPos.c) {
+          const cur = queue.shift();
+          if (cur.r === endPos.r && cur.c === endPos.c) {
             const path = [];
-            let trace = curr;
-            while (trace) {
-              path.unshift({ r: trace.r, c: trace.c });
-              trace = parent[trace.r][trace.c];
+            let step = cur;
+            while (step) {
+              path.push({ r: step.r, c: step.c });
+              step = parent[step.r][step.c];
             }
-            return path;
+            return path.reverse();
           }
 
-          for (const d of dirs) {
-            const nr = curr.r + d.r;
-            const nc = curr.c + d.c;
-            if (nr >= 0 && nc >= 0 && nr < rows && nc < cols && !visited[nr][nc] && isWalkableTile(nr, nc, grid)) {
+          for (const [dr, dc] of dirs) {
+            const nr = cur.r + dr;
+            const nc = cur.c + dc;
+            if (
+              nr >= 0 &&
+              nc >= 0 &&
+              nr < rCount &&
+              nc < cCount &&
+              !visited[nr][nc] &&
+              isWalkableTile(nr, nc, grid)
+            ) {
               visited[nr][nc] = true;
-              parent[nr][nc] = curr;
+              parent[nr][nc] = cur;
               queue.push({ r: nr, c: nc });
             }
           }
         }
+
         return [];
+      }
+
+      function isGridFullySolvable(grid) {
+        let startPos = null;
+        let goalPos = null;
+        const treatPositions = [];
+
+        for (let r = 0; r < grid.length; r++) {
+          for (let c = 0; c < grid[0].length; c++) {
+            const ch = grid[r][c];
+            if (ch === 'S') startPos = { r, c };
+            else if (ch === 'G') goalPos = { r, c };
+            else if (ch === 'T') treatPositions.push({ r, c });
+          }
+        }
+
+        if (!startPos || !goalPos) return false;
+        if (findShortestPath(startPos, goalPos, grid).length === 0) return false;
+        for (const t of treatPositions) {
+          if (findShortestPath(startPos, t, grid).length === 0) return false;
+        }
+        return true;
       }
 
       function generateRandomWoodlandGrid() {
         const rows = 9;
         const cols = 11;
-        const grid = Array.from({ length: rows }, () => Array(cols).fill('#'));
+        const streamCol = 5;
 
-        function carve(r, c) {
-          grid[r][c] = '.';
-          const dirs = [
-            { r: -2, c: 0 },
-            { r: 2, c: 0 },
-            { r: 0, c: -2 },
-            { r: 0, c: 2 }
-          ].sort(() => Math.random() - 0.5);
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const grid = Array.from({ length: rows }, () => Array(cols).fill('#'));
 
-          for (const d of dirs) {
-            const nr = r + d.r;
-            const nc = c + d.c;
-            if (nr > 0 && nc > 0 && nr < rows - 1 && nc < cols - 1 && grid[nr][nc] === '#') {
-              grid[r + d.r / 2][c + d.c / 2] = '.';
-              carve(nr, nc);
+          function carve(r, c) {
+            grid[r][c] = '.';
+            const dirs = [
+              { r: -2, c: 0 },
+              { r: 2, c: 0 },
+              { r: 0, c: -2 },
+              { r: 0, c: 2 }
+            ].sort(() => Math.random() - 0.5);
+
+            for (const d of dirs) {
+              // Keep streamCol free of vertical path segments so it forms a clean continuous creek
+              if (c === streamCol && d.r !== 0) continue;
+
+              const nr = r + d.r;
+              const nc = c + d.c;
+              if (nr > 0 && nc > 0 && nr < rows - 1 && nc < cols - 1 && grid[nr][nc] === '#') {
+                grid[r + d.r / 2][c + d.c / 2] = '.';
+                carve(nr, nc);
+              }
             }
           }
-        }
 
-        carve(1, 1);
+          carve(1, 1);
 
-        // Add 2 gentle scenic loops so there's more than one cozy route
-        for (let i = 0; i < 2; i++) {
-          const rr = 2 + Math.floor(Math.random() * (rows - 4));
-          const cc = 2 + Math.floor(Math.random() * (cols - 4));
-          if (grid[rr][cc] === '#') {
-            const horiz = grid[rr][cc - 1] === '.' && grid[rr][cc + 1] === '.';
-            const vert = grid[rr - 1][cc] === '.' && grid[rr + 1][cc] === '.';
-            if (horiz || vert) grid[rr][cc] = '.';
+          // Add 2 gentle scenic loops away from the creek column
+          for (let i = 0; i < 2; i++) {
+            const rr = 2 + Math.floor(Math.random() * (rows - 4));
+            const cc = 2 + Math.floor(Math.random() * (cols - 4));
+            if (cc !== streamCol && grid[rr][cc] === '#') {
+              const horiz =
+                cc - 1 !== streamCol &&
+                cc + 1 !== streamCol &&
+                grid[rr][cc - 1] === '.' &&
+                grid[rr][cc + 1] === '.';
+              const vert = grid[rr - 1][cc] === '.' && grid[rr + 1][cc] === '.';
+              if (horiz || vert) grid[rr][cc] = '.';
+            }
           }
-        }
 
-        grid[1][1] = 'S';
+          // Turn streamCol into a continuous water creek with wooden bridges at every horizontal crossing
+          for (let r = 1; r < rows - 1; r++) {
+            if (grid[r][streamCol] === '#') {
+              grid[r][streamCol] = 'W';
+            } else if (
+              grid[r][streamCol] === '.' &&
+              grid[r][streamCol - 1] === '.' &&
+              grid[r][streamCol + 1] === '.'
+            ) {
+              grid[r][streamCol] = 'B';
+            } else {
+              grid[r][streamCol] = 'W';
+            }
+          }
 
-        // Pick a distant reachable corner/edge for Home
-        let bestGoal = { r: rows - 2, c: cols - 2 };
-        let bestDist = -1;
-        const candidates = [];
+          grid[1][1] = 'S';
 
-        for (let r = 1; r < rows - 1; r++) {
-          for (let c = 1; c < cols - 1; c++) {
-            if (grid[r][c] === '.' && !(r === 1 && c === 1)) {
-              const p = findShortestPath({ r: 1, c: 1 }, { r, c }, grid);
-              if (p.length > 0) {
-                candidates.push({ r, c, dist: p.length });
-                if (p.length > bestDist) {
-                  bestDist = p.length;
-                  bestGoal = { r, c };
+          // Pick a distant reachable spot (outside the creek) for Home
+          let bestGoal = null;
+          let bestDist = -1;
+          const candidates = [];
+
+          for (let r = 1; r < rows - 1; r++) {
+            for (let c = 1; c < cols - 1; c++) {
+              if (c === streamCol) continue;
+              if (grid[r][c] === '.' && !(r === 1 && c === 1)) {
+                const p = findShortestPath({ r: 1, c: 1 }, { r, c }, grid);
+                if (p.length > 0) {
+                  candidates.push({ r, c, dist: p.length });
+                  if (p.length > bestDist) {
+                    bestDist = p.length;
+                    bestGoal = { r, c };
+                  }
                 }
               }
             }
           }
-        }
 
-        grid[bestGoal.r][bestGoal.c] = 'G';
+          if (!bestGoal) continue;
+          grid[bestGoal.r][bestGoal.c] = 'G';
 
-        // Add a scenic water stream with a wooden bridge on a straight passage
-        const streamCol = 5;
-        let bridgePlaced = false;
-        for (let r = 1; r < rows - 1; r++) {
-          if (grid[r][streamCol] === '#') {
-            grid[r][streamCol] = 'W';
-          } else if (
-            !bridgePlaced &&
-            grid[r][streamCol] === '.' &&
-            grid[r][streamCol - 1] === '.' &&
-            grid[r][streamCol + 1] === '.'
-          ) {
-            grid[r][streamCol] = 'B';
-            bridgePlaced = true;
+          // Place 3 treats along reachable spots outside the creek
+          const treatSpots = candidates
+            .filter((pt) => !(pt.r === bestGoal.r && pt.c === bestGoal.c) && grid[pt.r][pt.c] === '.')
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3);
+
+          if (treatSpots.length < 3) continue;
+          for (const spot of treatSpots) {
+            grid[spot.r][spot.c] = 'T';
+          }
+
+          if (isGridFullySolvable(grid)) {
+            return grid;
           }
         }
 
-        // Place 3 treats along reachable spots
-        const treatSpots = candidates
-          .filter((pt) => !(pt.r === bestGoal.r && pt.c === bestGoal.c) && grid[pt.r][pt.c] === '.')
-          .sort(() => Math.random() - 0.5)
-          .slice(0, 3);
-
-        for (const spot of treatSpots) {
-          grid[spot.r][spot.c] = 'T';
-        }
-
-        return grid;
+        // Guaranteed fallback to Maze 3 if random attempts ever fail
+        return PRESET_WALKS[2].grid.map((row) => row.split(''));
       }
 
       function applyOrientedGridAndReset(preserveProgress = false) {
@@ -1360,14 +1417,23 @@
           const nextC = state.isPortrait ? prevPlayerBase.r : prevPlayerBase.c;
           state.player.r = nextR;
           state.player.c = nextC;
+          state.player.fromR = nextR;
+          state.player.fromC = nextC;
           state.player.visualR = nextR;
           state.player.visualC = nextC;
+          state.player.stepProgress = 1;
+          state.player.isStepping = false;
         } else {
           state.player.r = state.start.r;
           state.player.c = state.start.c;
+          state.player.fromR = state.start.r;
+          state.player.fromC = state.start.c;
           state.player.visualR = state.start.r;
           state.player.visualC = state.start.c;
+          state.player.stepProgress = 1;
+          state.player.isStepping = false;
           state.player.facing = 1;
+          state.player.visualFacing = 1;
           state.player.hopPhase = 0;
           state.player.bumpTimer = 0;
           state.completed = false;
@@ -1518,15 +1584,19 @@
         const nc = state.player.c + dc;
 
         if (!isWalkableTile(nr, nc)) {
-          state.player.bumpTimer = 0.22;
+          state.player.bumpTimer = 0.24;
           state.player.bumpDirR = dr;
           state.player.bumpDirC = dc;
           audio.playGentleBump();
           return false;
         }
 
+        state.player.fromR = state.player.visualR;
+        state.player.fromC = state.player.visualC;
         state.player.r = nr;
         state.player.c = nc;
+        state.player.stepProgress = 0;
+        state.player.isStepping = true;
         state.player.hopPhase = 1;
 
         const onBridge = state.grid[nr][nc] === 'B';
@@ -1891,12 +1961,12 @@
 
         const hopLift =
           state.player.hopPhase > 0
-            ? Math.sin(state.player.hopPhase * Math.PI) * (m.tileSize * 0.18)
-            : Math.sin(timeSec * 3.2) * (m.tileSize * 0.025);
+            ? Math.sin(state.player.hopPhase * Math.PI) * (m.tileSize * 0.14)
+            : Math.sin(timeSec * 3.0) * (m.tileSize * 0.02);
 
         const px = m.offsetX + (state.player.visualC + bumpOffsetC + 0.5) * m.tileSize;
         const py = m.offsetY + (state.player.visualR + bumpOffsetR + 0.5) * m.tileSize - hopLift;
-        drawWoodlandFriend(px, py, m.tileSize, state.friend, state.player.facing);
+        drawWoodlandFriend(px, py, m.tileSize, state.friend, state.player.visualFacing);
 
         // 8. Celebration Sparkles & Floating Hearts
         state.particles.forEach((pt) => {
@@ -2147,7 +2217,8 @@
         ctx.ellipse(0, r * 0.86, r * 0.78, r * 0.26, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.scale(facing, 1);
+        const safeScaleX = Math.abs(facing) < 0.08 ? (facing < 0 ? -0.08 : 0.08) : facing;
+        ctx.scale(safeScaleX, 1);
 
         if (friendId === 'turtle') {
           // Head
@@ -2270,6 +2341,35 @@
         return { r, c, localX, localY, m };
       }
 
+      // Forgiving mobile touch resolver so slight finger drift near corners stays locked on the path
+      function resolveWalkableHit(clientX, clientY) {
+        const hit = screenToGridTile(clientX, clientY);
+        if (!hit) return null;
+        if (isWalkableTile(hit.r, hit.c)) {
+          return { r: hit.r, c: hit.c };
+        }
+
+        const candidates = [];
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = hit.r + dr;
+            const nc = hit.c + dc;
+            if (isWalkableTile(nr, nc)) {
+              const cx = hit.m.offsetX + (nc + 0.5) * hit.m.tileSize;
+              const cy = hit.m.offsetY + (nr + 0.5) * hit.m.tileSize;
+              const dist = Math.hypot(cx - hit.localX, cy - hit.localY);
+              if (dist <= hit.m.tileSize * 0.95) {
+                candidates.push({ r: nr, c: nc, dist });
+              }
+            }
+          }
+        }
+
+        if (candidates.length === 0) return null;
+        candidates.sort((a, b) => a.dist - b.dist);
+        return { r: candidates[0].r, c: candidates[0].c };
+      }
+
       function enqueuePathToward(targetR, targetC) {
         if (!isWalkableTile(targetR, targetC)) return;
         const anchor =
@@ -2297,6 +2397,7 @@
       }
 
       let activePointerId = null;
+      let lastDraggedTileKey = '';
 
       canvas.addEventListener('pointerdown', (e) => {
         audio.ensureContext();
@@ -2304,45 +2405,29 @@
         if (state.completed) return;
 
         activePointerId = e.pointerId;
+        lastDraggedTileKey = '';
         try {
           canvas.setPointerCapture(activePointerId);
         } catch (_) {}
 
-        const hit = screenToGridTile(e.clientX, e.clientY);
-        if (!hit) return;
+        const targetTile = resolveWalkableHit(e.clientX, e.clientY);
+        if (!targetTile) return;
 
-        if (isWalkableTile(hit.r, hit.c)) {
-          state.moveQueue = [];
-          enqueuePathToward(hit.r, hit.c);
-        } else {
-          // Gentle finger-radius snap to nearest walkable neighbor for easy mobile cornering
-          const neighbors = [
-            { r: hit.r - 1, c: hit.c },
-            { r: hit.r + 1, c: hit.c },
-            { r: hit.r, c: hit.c - 1 },
-            { r: hit.r, c: hit.c + 1 }
-          ].filter((n) => isWalkableTile(n.r, n.c));
-
-          if (neighbors.length > 0) {
-            neighbors.sort((a, b) => {
-              const ax = hit.m.offsetX + (a.c + 0.5) * hit.m.tileSize;
-              const ay = hit.m.offsetY + (a.r + 0.5) * hit.m.tileSize;
-              const bx = hit.m.offsetX + (b.c + 0.5) * hit.m.tileSize;
-              const by = hit.m.offsetY + (b.r + 0.5) * hit.m.tileSize;
-              return Math.hypot(ax - hit.localX, ay - hit.localY) - Math.hypot(bx - hit.localX, by - hit.localY);
-            });
-            state.moveQueue = [];
-            enqueuePathToward(neighbors[0].r, neighbors[0].c);
-          }
-        }
+        lastDraggedTileKey = `${targetTile.r},${targetTile.c}`;
+        state.moveQueue = [];
+        enqueuePathToward(targetTile.r, targetTile.c);
       });
 
       canvas.addEventListener('pointermove', (e) => {
         if (e.pointerId !== activePointerId || state.completed) return;
-        const hit = screenToGridTile(e.clientX, e.clientY);
-        if (hit && isWalkableTile(hit.r, hit.c)) {
-          enqueuePathToward(hit.r, hit.c);
-        }
+        const targetTile = resolveWalkableHit(e.clientX, e.clientY);
+        if (!targetTile) return;
+
+        const key = `${targetTile.r},${targetTile.c}`;
+        if (key === lastDraggedTileKey) return;
+        lastDraggedTileKey = key;
+
+        enqueuePathToward(targetTile.r, targetTile.c);
       });
 
       const releaseStagePointer = (e) => {
@@ -2351,6 +2436,7 @@
           canvas.releasePointerCapture(activePointerId);
         } catch (_) {}
         activePointerId = null;
+        lastDraggedTileKey = '';
       };
 
       canvas.addEventListener('pointerup', releaseStagePointer);
@@ -2568,24 +2654,45 @@
       let lastFrameMs = performance.now();
 
       function updateSimulation(dt) {
-        // Smooth player visual interpolation
-        const lerpSpeed = Math.min(1, dt * 13);
-        state.player.visualR += (state.player.r - state.player.visualR) * lerpSpeed;
-        state.player.visualC += (state.player.c - state.player.visualC) * lerpSpeed;
+        // Calm, unhurried steady stride (~3.35 tiles/sec) without start-stop lurching
+        const tilesPerSecond = 3.35;
 
-        if (state.player.hopPhase > 0) {
-          state.player.hopPhase = Math.max(0, state.player.hopPhase - dt * 4.5);
+        if (state.player.isStepping) {
+          state.player.stepProgress = Math.min(1, state.player.stepProgress + dt * tilesPerSecond);
+          const p = state.player.stepProgress;
+
+          // Linear glide while walking through multiple tiles; soft ease-out on the final step
+          const isFinalStep = state.moveQueue.length === 0;
+          const eased = isFinalStep ? 1 - Math.pow(1 - p, 1.35) : p;
+
+          state.player.visualR =
+            state.player.fromR + (state.player.r - state.player.fromR) * eased;
+          state.player.visualC =
+            state.player.fromC + (state.player.c - state.player.fromC) * eased;
+          state.player.hopPhase = Math.max(0, 1 - p);
+
+          if (p >= 1) {
+            state.player.visualR = state.player.r;
+            state.player.visualC = state.player.c;
+            state.player.hopPhase = 0;
+            state.player.isStepping = false;
+          }
+        } else {
+          state.player.visualR = state.player.r;
+          state.player.visualC = state.player.c;
+          state.player.hopPhase = 0;
         }
+
+        // Smooth paper-cut horizontal turn animation
+        state.player.visualFacing +=
+          (state.player.facing - state.player.visualFacing) * Math.min(1, dt * 14);
+
         if (state.player.bumpTimer > 0) {
           state.player.bumpTimer = Math.max(0, state.player.bumpTimer - dt);
         }
 
-        // Advance queued touch-drag / tap-to-walk steps smoothly
-        const distToTarget = Math.hypot(
-          state.player.r - state.player.visualR,
-          state.player.c - state.player.visualC
-        );
-        if (state.moveQueue.length > 0 && distToTarget < 0.22 && !state.completed) {
+        // Advance to the next queued tile once the current stride finishes cleanly
+        if (state.moveQueue.length > 0 && !state.player.isStepping && !state.completed) {
           const nextStep = state.moveQueue.shift();
           const moved = tryStepDirection(nextStep.r - state.player.r, nextStep.c - state.player.c);
           if (!moved) {
@@ -2593,8 +2700,8 @@
           }
         }
 
-        // Held arrow key repeat
-        if (heldKeys.size > 0 && !state.completed) {
+        // Held arrow key repeat synced with the calm stride pace
+        if (heldKeys.size > 0 && !state.completed && !state.player.isStepping) {
           keyRepeatTimer -= dt;
           if (keyRepeatTimer <= 0) {
             const firstCode = Array.from(heldKeys)[heldKeys.size - 1];
@@ -2611,7 +2718,7 @@
             const dir = keyMap[firstCode];
             if (dir) {
               tryStepDirection(dir[0], dir[1]);
-              keyRepeatTimer = 0.16;
+              keyRepeatTimer = 0.04;
             }
           }
         }
